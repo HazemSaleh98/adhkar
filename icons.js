@@ -1,4 +1,13 @@
 var IC=(function(){var P={
+door:'<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8A1.5 1.5 0 0 1 16 4.5V21M3 21h18M12.5 12v2.5"/>',
+drop:'<path d="M12 3.5s6 6.4 6 10a6 6 0 0 1-12 0c0-3.6 6-10 6-10z"/>',
+plate:'<path d="M4 10.5h16M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M9 20.5h6"/>',
+compass:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2.2 5.2-5.2 2.2 2.2-5.2z"/>',
+cloud:'<path d="M7.5 18a4 4 0 0 1 .4-8 5.5 5.5 0 0 1 10.5 1.4A3.5 3.5 0 0 1 17.5 18z"/>',
+coin:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.6 9.9h4.2a1.8 1.8 0 0 1 0 3.6H9.6M9.6 13.5h4.8"/>',
+storm:'<path d="M7.5 15a4 4 0 0 1 .4-8 5.5 5.5 0 0 1 10.5 1.4A3.5 3.5 0 0 1 17.5 15z"/><path d="M12.6 15.5l-2 3.6h3l-2 3.6"/>',
+shield:'<path d="M12 3.5 5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+
 sunrise:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M4.9 10.9l1.8 1.8M19.1 10.9l-1.8 1.8M2 14h2M20 14h2"/><path d="M9.5 6.5 12 4l2.5 2.5"/>',
 sunset:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 3v6M4.9 10.9l1.8 1.8M19.1 10.9l-1.8 1.8M2 14h2M20 14h2"/><path d="M9.5 6.5 12 9l2.5-2.5"/>',
 mosque:'<path d="M4 21v-7c0-3.6 3.2-6.2 8-8.5 4.8 2.3 8 4.9 8 8.5v7M2.5 21h19M10 21v-3.5a2 2 0 0 1 4 0V21M12 3.5V2M10.6 2.9a1.6 1.6 0 1 0 2.6 1"/>',
@@ -26,4 +35,4 @@ dl:'<path d="M12 3.500V15M7.500 11 12 15.500 16.500 11M5 20h14"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>'};
 return function(n,s,c){return '<svg class="i '+(c||'')+'" width="'+(s||24)+'" height="'+(s||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>'}})();
-var CATIC={quran:'book',khatm:'book',morning:'sunrise',evening:'sunset',prayer:'mosque',sleep:'moon',wake:'sun',daily:'book',tasbih:'beads'};
+var CATIC={masjid:'mosque',khala:'door',wudu:'drop',food:'plate',travel:'compass',ham:'cloud',karb:'storm',dayn:'coin',ruqya:'shield',quran:'book',khatm:'book',morning:'sunrise',evening:'sunset',prayer:'mosque',sleep:'moon',wake:'sun',daily:'book',tasbih:'beads'};
