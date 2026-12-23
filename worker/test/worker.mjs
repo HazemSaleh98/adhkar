@@ -33,7 +33,9 @@ await ck(await post('/subscribe', { subscription: { endpoint: 'http://web.push.a
 await ck(await post('/subscribe', { subscription: { endpoint: 'https://web.push.apple.com.evil.example/x', keys: { p256dh: P, auth: A } } }), 400);
 assert.equal(validate({ subscription: sub(), settings: { interval: -5 } }), 'bad interval');
 assert.equal(validate({ subscription: sub(), settings: { tz: 'Nope/Zone' } }), 'bad tz');
-assert.equal(validate({ subscription: sub(), settings: { fixed: ['25:00'] } }), 'bad time');
+assert.equal(validate({ subscription: sub(), settings: { morning: '25:00' } }), 'bad time');
+assert.equal(validate({ subscription: sub(), settings: { evening: '5:3' } }), 'bad time');
+assert.equal(validate({ subscription: sub(), settings: { done: { m: 1, e: false } } }), 'bad done');
 assert.equal(validate({ subscription: { endpoint: sub().endpoint, keys: { p256dh: 'x', auth: A } } }), 'bad keys');
 assert(endpointOk('https://fcm.googleapis.com/fcm/send/abc') && !endpointOk('https://localhost/x'));
 console.log('PASS origin check, content-type, size cap, bad json, endpoint allowlist (incl. lookalike host), field validation');
@@ -53,7 +55,7 @@ sq.exec('DELETE FROM subs'); const t = Date.UTC(2026, 10, 26, 10, 0);
 const s1 = await ck(await post('/subscribe', { subscription: sub('p'), settings: { interval: 1, from: '00:00', to: '23:59' } }), 200);
 const calls = [];
 assert.equal(await runCron(env, t, async (s, p) => { calls.push(p); return 201; }), 1);
-assert.deepEqual(Object.keys(calls[0]).sort(), ['body', 'tag', 'title']); assert.ok(['داوم على ذكر الله','لا تفتر عن ذكر الله','أكثر من ذكر الله','اذكر الله كثيرًا','حان موعد أذكارك'].includes(calls[0].title));
+assert.deepEqual(Object.keys(calls[0]).sort(), ['body', 'tag', 'title']); assert.ok(['داوم على ذكر الله','لا تفتر عن ذكر الله','أكثر من ذكر الله','اذكر الله كثيرًا'].includes(calls[0].title));
 assert.equal(await runCron(env, t + 30000, async () => 201), 0);
 assert.equal(await runCron(env, t + 60000, async () => 201), 1);
 console.log('PASS cron: generic payload (title أذكار + dhikr), cadence');
@@ -69,6 +71,32 @@ assert.equal(sq.prepare('SELECT COUNT(*) n FROM subs').get().n, 0); console.log(
 const s3 = await ck(await post('/subscribe', { subscription: sub('u') }), 200);
 const d = await ck(await post('/unsubscribe', { id: s3.id, token: s3.token }), 200); assert.equal(d.deleted, true);
 assert.equal(sq.prepare('SELECT COUNT(*) n FROM subs').get().n, 0); console.log('PASS unsubscribe with secret deletes the row');
+// daily morning/evening reminders: exact copy, once a day, skipped once that adhkar is done
+sq.exec('DELETE FROM subs');
+const tm = Date.UTC(2026, 11, 23, 3, 40); // 05:40 Cairo
+const te = Date.UTC(2026, 11, 23, 13, 5); // 15:05 Cairo
+const d1 = await ck(await post('/subscribe', { subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05' } }), 200);
+const got = [];
+assert.equal(await runCron(env, tm, async (s, p) => { got.push(p); return 201; }), 1);
+assert.equal(got[0].title, 'أذكار الصباح'); assert.equal(got[0].body, 'حصنك لليوم كله، ابدأ دلوقتي.'); assert.equal(got[0].tag, 'adhkar-m-2026-12-23');
+assert.equal(await runCron(env, tm + 60000, async () => { throw new Error('must not send twice'); }), 0);
+assert.equal(await runCron(env, te, async (s, p) => { got.push(p); return 201; }), 1);
+assert.equal(got[1].title, 'أذكار المساء'); assert.equal(got[1].body, 'خلّص يومك بالذكر، ابدأ دلوقتي.'); assert.equal(got[1].tag, 'adhkar-e-2026-12-23');
+console.log('PASS daily reminders: morning and evening copy sent once each at their minute');
+await ck(await post('/subscribe', { id: d1.id, token: d1.token, subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05', done: { m: true, e: false } } }), 200);
+assert.equal(await runCron(env, tm + 864e5, async () => { throw new Error('morning was done, must not send'); }), 0);
+assert.equal(sq.prepare('SELECT done_m FROM subs').get().done_m, '2026-12-23');
+console.log('PASS a finished period sends nothing that day');
+await ck(await post('/subscribe', { id: d1.id, token: d1.token, subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05' } }), 200);
+assert.equal(await runCron(env, tm + 2 * 864e5, async () => 201), 1);
+console.log('PASS the next day it sends again');
+// rows from before morning/evening existed keep working from the legacy fixed list
+sq.exec('DELETE FROM subs');
+sq.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,fixed,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?)').run('legacyid123456789012', 'h', 'https://web.push.apple.com/legacy', P, A, 'Africa/Cairo', '["05:30","17:00"]', Date.now(), Date.now());
+const leg = [];
+assert.equal(await runCron(env, Date.UTC(2026, 11, 24, 3, 30), async (s, p) => { leg.push(p); return 201; }), 1);
+assert.equal(leg[0].title, 'أذكار الصباح');
+console.log('PASS legacy fixed list still fires the new morning copy');
 // no logging
 const src = fs.readFileSync(new URL('../src/index.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/webpush.js', import.meta.url), 'utf8');
 assert(!/console\./.test(src)); console.log('PASS no console logging in worker code');

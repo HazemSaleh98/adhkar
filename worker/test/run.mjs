@@ -30,8 +30,13 @@ assert.equal(claims.aud, 'https://web.push.apple.com'); assert.equal(b64u.dec(m[
 console.log('PASS VAPID ES256 JWT verifies, aud/sub/exp ok, raw 64-byte signature');
 // schedule logic (Cairo UTC+2 in Nov)
 const t = Date.UTC(2026, 10, 26, 7, 0); // 09:00 Cairo
-const s = { tz: 'Africa/Cairo', interval: 30, from: '08:00', to: '22:00', fixed: ['05:30'], last_sent_ms: t - 31 * 60000 };
+const s = { tz: 'Africa/Cairo', interval: 30, from: '08:00', to: '22:00', morning: '05:30', evening: '17:00', done_m: '', done_e: '', last_sent_ms: t - 31 * 60000 };
 assert(isDue(s, t).due); assert(!isDue({ ...s, last_sent_ms: t - 10 * 60000 }, t).due);
 assert(!isDue(s, Date.UTC(2026, 10, 26, 22, 0)).due); // midnight Cairo, outside window
-assert.equal(isDue(s, Date.UTC(2026, 10, 26, 3, 30)).kind, 'fixed');
-console.log('PASS schedule: window, interval, fixed time, timezone');
+const dm = isDue(s, Date.UTC(2026, 10, 26, 3, 30)); // 05:30 Cairo
+assert.equal(dm.kind, 'fixed'); assert.equal(dm.period, 'm');
+assert.equal(isDue(s, Date.UTC(2026, 10, 26, 15, 0)).period, 'e'); // 17:00 Cairo
+assert(!isDue({ ...s, done_m: '2026-11-26' }, Date.UTC(2026, 10, 26, 3, 30)).due); // morning done today: no reminder
+assert(isDue({ ...s, done_m: '2026-11-25' }, Date.UTC(2026, 10, 26, 3, 30)).due); // done yesterday: still due
+assert(!isDue({ ...s, morning: null, evening: null }, Date.UTC(2026, 10, 26, 3, 30)).due); // reminders off
+console.log('PASS schedule: window, interval, morning/evening once a day, skipped when done, timezone');

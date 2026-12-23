@@ -38,9 +38,23 @@ async function disable(){
   return {ok:del};
 }
 var tm=0;
+// Keep the server's copy of this phone in step with the app: new reminder times, a rotated push
+// endpoint, and whether today's adhkar is already finished. If the phone lost its subscription,
+// subscribe again; if the server forgot this phone, register it again.
 function sync(cfg){
   var s=st();if(!s||!PUSH_API)return;clearTimeout(tm);
-  tm=setTimeout(async function(){try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;await post('/subscribe',{id:s.id,token:s.token,subscription:sub.toJSON(),settings:cfg})}catch(e){}},1500);
+  tm=setTimeout(async function(){
+    try{
+      var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+      if(!sub){
+        if(!('Notification' in window)||Notification.permission!=='granted')return;
+        var k=(await (await fetch(PUSH_API+'/vapid-public')).json()).key;
+        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)});
+      }
+      var r=await post('/subscribe',{id:s.id,token:s.token,subscription:sub.toJSON(),settings:cfg});
+      if(r.status===404){put(null);await enable(cfg)}
+    }catch(e){}
+  },1500);
 }
 window.AdhkarPush={enable:enable,disable:disable,sync:sync,supported:supported,standalone:standalone,available:available,active:active};
 })();

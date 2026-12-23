@@ -5,11 +5,13 @@ export function localParts(nowMs, tz) {
   return { day: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute };
 }
 const toMin = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
-// s: {tz, interval (min, >=1), from:'HH:MM', to:'HH:MM', fixed:['HH:MM',...], last_sent_ms}
+// s: {tz, interval (min, >=1), from:'HH:MM', to:'HH:MM', morning:'HH:MM'|null, evening:'HH:MM'|null,
+//     done_m:'YYYY-MM-DD'|'', done_e:'YYYY-MM-DD'|'', last_sent_ms}
+// Morning/evening fire once a day at their minute, and not at all once that period's adhkar is done today.
 export function isDue(s, nowMs) {
   const { day, min } = localParts(nowMs, s.tz || 'Africa/Cairo');
-  const fixed = (s.fixed || []).map(toMin);
-  if (fixed.includes(min)) return { due: true, kind: 'fixed' };
+  if (s.morning && min === toMin(s.morning) && s.done_m !== day) return { due: true, kind: 'fixed', period: 'm', day };
+  if (s.evening && min === toMin(s.evening) && s.done_e !== day) return { due: true, kind: 'fixed', period: 'e', day };
   if (s.interval > 0) {
     const a = toMin(s.from || '00:00'), b = toMin(s.to || '23:59');
     const inWin = a <= b ? min >= a && min <= b : min >= a || min <= b;
