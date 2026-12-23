@@ -96,13 +96,12 @@ const DAILY = { m: { title: '🌤️ أذكار الصباح', body: 'طمأني
 // Custom dhikr reminders carry no text of the user's: they get a short nudge instead, and the line
 // changes from day to day (picked from the local date, so the same day always reads the same).
 const CUSTOM_BODIES = [
-  'وردك النهاردة مستنيك — خد دقيقة ذكر',
-  'دقيقة واحدة على نفسك، وابدأ وردك',
-  'خد لك دقيقة ذكر قبل ما اليوم يجرك',
-  'وردك مستنيك — متسيبهوش يفوت النهاردة',
-  'لو يومك زحمة، ابدأ بدقيقة ذكر بس',
-  'دقيقة ذكر النهاردة أحسن من مفيش',
-  'ذكرك بيستناك — خد نفس وابدأ',
+  '🌿 من ذكرني في نفسه ذكرته في نفسي',
+  '💚 كلمتان خفيفتان على اللسان، ثقيلتان في الميزان',
+  '✨ سبق المفردون: الذاكرون الله كثيرًا والذاكرات',
+  '🌸 من قال سبحان الله وبحمده مائة مرة حُطّت خطاياه',
+  '🤍 لا يزال لسانك رطبًا بذكر الله',
+  '🕌 الجنة تُبنى بالذكر… ابدأ حجرك النهاردة',
 ];
 const dayIndex = (day) => { const [y, m, d] = String(day).split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
 const MAX_FAIL = 10, STALE_MS = 30 * 864e5;
