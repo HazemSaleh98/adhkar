@@ -78,10 +78,10 @@ const te = Date.UTC(2026, 11, 23, 13, 5); // 15:05 Cairo
 const d1 = await ck(await post('/subscribe', { subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05' } }), 200);
 const got = [];
 assert.equal(await runCron(env, tm, async (s, p) => { got.push(p); return 201; }), 1);
-assert.equal(got[0].title, 'أذكار الصباح'); assert.equal(got[0].body, 'طمأنينة القلب وتحصينًا من الشيطان والشرور'); assert.equal(got[0].tag, 'adhkar-m-2026-12-23');
+assert.equal(got[0].title, '\u{1F324}\u{FE0F} أذكار الصباح'); assert.equal(got[0].body, 'طمأنينة القلب وتحصينًا من الشيطان والشرور'); assert.equal(got[0].tag, 'adhkar-m-2026-12-23');
 assert.equal(await runCron(env, tm + 60000, async () => { throw new Error('must not send twice'); }), 0);
 assert.equal(await runCron(env, te, async (s, p) => { got.push(p); return 201; }), 1);
-assert.equal(got[1].title, 'أذكار المساء'); assert.equal(got[1].body, 'أرح قلبك وعقلك من ضجيج الحياة'); assert.equal(got[1].tag, 'adhkar-e-2026-12-23');
+assert.equal(got[1].title, '\u{1F319} أذكار المساء'); assert.equal(got[1].body, 'أرح قلبك وعقلك من ضجيج الحياة'); assert.equal(got[1].tag, 'adhkar-e-2026-12-23');
 console.log('PASS daily reminders: morning and evening copy sent once each at their minute');
 await ck(await post('/subscribe', { id: d1.id, token: d1.token, subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05', done: { m: true, e: false } } }), 200);
 assert.equal(await runCron(env, tm + 864e5, async () => { throw new Error('morning was done, must not send'); }), 0);
@@ -95,7 +95,7 @@ sq.exec('DELETE FROM subs');
 sq.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,fixed,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?)').run('legacyid123456789012', 'h', 'https://web.push.apple.com/legacy', P, A, 'Africa/Cairo', '["05:30","17:00"]', Date.now(), Date.now());
 const leg = [];
 assert.equal(await runCron(env, Date.UTC(2026, 11, 24, 3, 30), async (s, p) => { leg.push(p); return 201; }), 1);
-assert.equal(leg[0].title, 'أذكار الصباح');
+assert.equal(leg[0].title, '\u{1F324}\u{FE0F} أذكار الصباح');
 console.log('PASS legacy fixed list still fires the new morning copy');
 // no logging
 const src = fs.readFileSync(new URL('../src/index.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/webpush.js', import.meta.url), 'utf8');
