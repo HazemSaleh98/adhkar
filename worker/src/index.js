@@ -69,7 +69,7 @@ export async function handle(req, env, now = Date.now()) {
   return json(env, { ok: true, id, token });
 }
 // The two daily reminders Hazem asked for: one at morning adhkar time, one at evening adhkar time.
-const DAILY = { m: { title: 'أذكار الصباح', body: 'طمأنينة القلب وتحصينًا من الشيطان والشرور' }, e: { title: 'أذكار المساء', body: 'خلّص يومك بالذكر، ابدأ دلوقتي.' } };
+const DAILY = { m: { title: 'أذكار الصباح', body: 'طمأنينة القلب وتحصينًا من الشيطان والشرور' }, e: { title: 'أذكار المساء', body: 'أرح قلبك وعقلك من ضجيج الحياة' } };
 const MAX_FAIL = 10, STALE_MS = 30 * 864e5;
 // Free plan allows 10 ms CPU per run (~3 ms per push): cap pushes per run, the rest stay due and go next minute.
 const MAX_PER_RUN = 2;

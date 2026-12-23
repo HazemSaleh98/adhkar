@@ -81,7 +81,7 @@ assert.equal(await runCron(env, tm, async (s, p) => { got.push(p); return 201; }
 assert.equal(got[0].title, 'أذكار الصباح'); assert.equal(got[0].body, 'طمأنينة القلب وتحصينًا من الشيطان والشرور'); assert.equal(got[0].tag, 'adhkar-m-2026-12-23');
 assert.equal(await runCron(env, tm + 60000, async () => { throw new Error('must not send twice'); }), 0);
 assert.equal(await runCron(env, te, async (s, p) => { got.push(p); return 201; }), 1);
-assert.equal(got[1].title, 'أذكار المساء'); assert.equal(got[1].body, 'خلّص يومك بالذكر، ابدأ دلوقتي.'); assert.equal(got[1].tag, 'adhkar-e-2026-12-23');
+assert.equal(got[1].title, 'أذكار المساء'); assert.equal(got[1].body, 'أرح قلبك وعقلك من ضجيج الحياة'); assert.equal(got[1].tag, 'adhkar-e-2026-12-23');
 console.log('PASS daily reminders: morning and evening copy sent once each at their minute');
 await ck(await post('/subscribe', { id: d1.id, token: d1.token, subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05', done: { m: true, e: false } } }), 200);
 assert.equal(await runCron(env, tm + 864e5, async () => { throw new Error('morning was done, must not send'); }), 0);
