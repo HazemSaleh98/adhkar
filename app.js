@@ -150,12 +150,18 @@ function render(){
  if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
   if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
-function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
- var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}),gr=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
- var st=streaks(),gt=greet(),h='<div class="htop"><button class="hgear" data-go="set" aria-label="الإعدادات">'+IC('cog',19)+'</button></div>'+'<h1 class="h1 greet'+(gt.length>15?' greet-sm':'')+'">'+gt+'</h1>'+'<div class="hdrow"><span class="hdate">'+IC('moon',14)+'<span class="hij">'+hij+'</span></span></div>';
- h+='<div class="hero"><div class="k">'+IC(CATIC[sc],18)+(sg.why||'الآن')+'</div><h2>'+c.n+'</h2><p>'+(p.done>=p.n?'أتممت '+c.n+'، تقبّل الله':'تم '+an(p.done)+' من '+an(p.n)+' · '+c.d)+'</p><div class="row"><button class="go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+IC('chev',18)+'</button><div class="rg">'+ring(62,5,f,'#fff')+'<b>'+an(Math.round(f*100))+'٪</b></div></div></div>';
- h+=pill();h+=seasonCard();
- h+='<div class="chips"><div class="chip"><span class="ci">'+IC('flame',22)+'</span><b>'+an(st.cur)+'</b><small>يوم متواصل</small></div><div class="chip"><span class="ci">'+IC('beads',22)+'</span><b>'+an(histDay(today()).n)+'</b><small>ذكر اليوم</small></div></div>';
+function home(){
+ var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
+ var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+ var gt=greet();
+ var h='<div class="hbn"><div class="hbn-p"></div><button class="hbn-gear" data-go="set" aria-label="الإعدادات">'+IC('cog',18)+'</button><div class="hbn-name">حصن المسلم</div><div class="hbn-greet">'+esc(gt)+'</div><div class="hbn-date">'+IC('moon',12)+'<span class="hij">'+hij+'</span></div></div>';
+ h+='<div class="hwd"><div class="hwd-k">وردك الآن</div><div class="hwd-row"><h2 class="hwd-n">'+c.n+'</h2><span class="hwd-meta">'+esc(c.d)+' · '+an(p.n)+' ذكر</span><button class="hwd-go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+'</button></div><div class="hwd-br"><div class="hwd-bar"><i style="width:'+Math.round(f*100)+'%"></i></div><span class="hwd-c">'+an(p.done)+' من '+an(p.n)+'</span></div></div>';
+ h+=pill();
+ var days=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'],wk='';
+ for(var i=6;i>=0;i--){var d=new Date();d.setDate(now.getDate()-i);var rec=S.hist[dkey(d)]||{};wk+='<div class="hdy-d'+(i===0?' td':'')+'"><i class="'+(rec.d?'on':'')+'"></i><small>'+(i===0?'اليوم':days[d.getDay()])+'</small></div>'}
+ var dc=[['morning','sun','الصباح'],['evening','sunset','المساء'],['sleep','moon','النوم'],['wake','bell','الاستيقاظ']].map(function(x){return '<button class="hdy-bt" data-read="'+x[0]+'"><span class="hdy-ic">'+IC(x[1],22)+'</span><small>'+x[2]+'</small></button>'}).join('');
+ h+='<div class="hdy"><div class="hdy-h">أذكار اليوم</div><div class="hdy-b">'+dc+'</div><div class="hdy-div"></div><div class="hdy-l">آخر ٧ أيام</div><div class="hdy-w">'+wk+'</div></div>';
+ h+=seasonCard();
  var oc=occ(now).map(function(x){return ['اليوم',x]}).concat(occ(tm).map(function(x){return ['بكرة',x]})).slice(0,3);
  if(oc.length)h+='<div class="sec">مناسبات</div><div class="list">'+oc.map(function(x){return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[1][0],22)+'</div><div class="t"><b style="font-size:14.5px;line-height:1.7;font-weight:500">'+x[1][1]+'</b><span>'+x[0]+'</span></div></div>'}).join('')+'</div>';
  h+='<div class="sec">الأذكار</div><div class="list">'+(Object.keys(S.fav).length?'<button class="it" data-read="fav"><div class="ib">'+IC('heart',24)+'</div><div class="t"><b>المفضلة</b><span>'+an(Object.keys(S.fav).length)+' ذكر محفوظ</span></div></button>':'')+mineRow()+CATS.filter(function(c){return !c.hid}).map(function(c){var p=catProg(c.id),f=p.n?p.done/p.n:0;return '<button class="it" data-read="'+c.id+'"><div class="ib">'+IC(CATIC[c.id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.n)+'</span></div><div class="e">'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
@@ -256,7 +262,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٩ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٤٣ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
