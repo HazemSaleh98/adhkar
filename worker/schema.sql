@@ -25,12 +25,11 @@ CREATE TABLE IF NOT EXISTS subs (
 );
 
 -- Custom dhikr reminders the user writes: one row per item, keyed by its id in the app.
--- Only the text the user typed and its time; no name, no phone number.
+-- Only the reminder time and its id; never the dhikr text, a name or a phone number.
 CREATE TABLE IF NOT EXISTS custom (
   sub_id TEXT NOT NULL,
   idx TEXT NOT NULL,                 -- the app's item id
   t TEXT NOT NULL,                   -- HH:MM local to subs.tz
-  body TEXT NOT NULL,                -- the dhikr text (max 400 chars)
   done_day TEXT NOT NULL DEFAULT '', -- local day it was already sent
   PRIMARY KEY (sub_id, idx)
 );

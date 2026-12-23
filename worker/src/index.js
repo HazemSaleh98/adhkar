@@ -6,7 +6,7 @@ const HOSTS = [/^web\.push\.apple\.com$/, /^[a-z0-9.-]+\.push\.apple\.com$/, /^f
 // Plain wording about keeping up the remembrance (no hadith quotations).
 const TITLES = ['داوم على ذكر الله', 'لا تفتر عن ذكر الله', 'أكثر من ذكر الله', 'اذكر الله كثيرًا'];
 const MAX_BODY = 4096;
-const CUSTOM_MAX = 20, CUSTOM_TEXT = 400;
+const CUSTOM_MAX = 20;
 const enc = new TextEncoder();
 const hdr = (env) => ({ 'Access-Control-Allow-Origin': env.ALLOW_ORIGIN, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST,GET,OPTIONS', Vary: 'Origin', 'Cache-Control': 'no-store' });
 const json = (env, o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json', ...hdr(env) } });
@@ -31,18 +31,18 @@ export function validate(b) {
     for (const c of st.custom) {
       if (!c || typeof c.i !== 'string' || !/^[A-Za-z0-9_-]{1,32}$/.test(c.i)) return 'bad custom id';
       if (!okTime(c.t)) return 'bad custom time';
-      if (typeof c.b !== 'string' || !c.b.trim() || c.b.length > CUSTOM_TEXT) return 'bad custom text';
     }
   }
   return null;
 }
 // Keep the phone's custom reminders in step with the app: upsert what it sent, drop what it removed.
+// Only the id and the time are stored: the dhikr text never leaves the phone.
 // done_day is left alone so a reminder that already went out today is not sent twice.
 async function putCustom(env, subId, items) {
   const keep = (items || []).map((c) => c.i.slice(0, 32));
   const { results } = await env.DB.prepare('SELECT idx FROM custom WHERE sub_id=?').bind(subId).all();
   for (const row of results || []) if (!keep.includes(row.idx)) await env.DB.prepare('DELETE FROM custom WHERE sub_id=? AND idx=?').bind(subId, row.idx).run();
-  for (const c of items || []) await env.DB.prepare("INSERT INTO custom (sub_id,idx,t,body,done_day) VALUES (?,?,?,?,'') ON CONFLICT(sub_id,idx) DO UPDATE SET t=excluded.t,body=excluded.body").bind(subId, c.i.slice(0, 32), c.t, c.b.slice(0, CUSTOM_TEXT)).run();
+  for (const c of items || []) await env.DB.prepare("INSERT INTO custom (sub_id,idx,t,done_day) VALUES (?,?,?,'') ON CONFLICT(sub_id,idx) DO UPDATE SET t=excluded.t").bind(subId, c.i.slice(0, 32), c.t).run();
 }
 async function readJson(req) {
   const text = await req.text();
@@ -93,6 +93,18 @@ export async function handle(req, env, now = Date.now()) {
 const DAILY = { m: { title: '🌤️ أذكار الصباح', body: 'طمأنينة القلب وتحصينًا من الشيطان والشرور' }, e: { title: '🌙 أذكار المساء', body: 'أرح قلبك وعقلك من ضجيج الحياة' },
   s: { title: '🌙 تذكير السحور', body: 'قوم قبل الفجر — السحور بركة' }, i: { title: '🌙 قرب الإفطار', body: 'لا تنسَ دعاء الإفطار: ذهب الظمأ وابتلت العروق' },
   a: { title: '🌙 العشر الأواخر', body: 'اجتهد في هذه الليالي، لعلها ليلة القدر' } };
+// Custom dhikr reminders carry no text of the user's: they get a short nudge instead, and the line
+// changes from day to day (picked from the local date, so the same day always reads the same).
+const CUSTOM_BODIES = [
+  'وردك النهاردة مستنيك — خد دقيقة ذكر',
+  'دقيقة واحدة على نفسك، وابدأ وردك',
+  'خد لك دقيقة ذكر قبل ما اليوم يجرك',
+  'وردك مستنيك — متسيبهوش يفوت النهاردة',
+  'لو يومك زحمة، ابدأ بدقيقة ذكر بس',
+  'دقيقة ذكر النهاردة أحسن من مفيش',
+  'ذكرك بيستناك — خد نفس وابدأ',
+];
+const dayIndex = (day) => { const [y, m, d] = String(day).split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
 const MAX_FAIL = 10, STALE_MS = 30 * 864e5;
 // Free plan allows 10 ms CPU per run (~3 ms per push): cap pushes per run, the rest stay due and go next minute.
 const MAX_PER_RUN = 2;
@@ -110,7 +122,8 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
       if (attempts >= MAX_PER_RUN) break;
       attempts++;
       let cst = 0;
-      try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: dc.item.body, tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day }, env); } catch { cst = 0; }
+      const di = dayIndex(dc.day);
+      try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: CUSTOM_BODIES[di % CUSTOM_BODIES.length], tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day }, env); } catch { cst = 0; }
       if (cst === 404 || cst === 410) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); }
       else if (cst >= 200 && cst < 300) { sent++; await env.DB.prepare('UPDATE custom SET done_day=? WHERE sub_id=? AND idx=?').bind(dc.day, r.id, dc.item.idx).run(); await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
       else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(now, r.id).run();

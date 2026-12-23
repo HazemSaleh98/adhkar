@@ -187,7 +187,7 @@ function mineAddView(){
  '<div class="mlbl">العدد اللي عايزه</div><input class="mnum" id="mnum" type="text" inputmode="numeric" autocomplete="off" value="١٠٠">'+
 '<div id="mtw"><div class="mlbl">معاد الإشعار كل يوم</div><input class="mnum" id="mtime" type="time" value="'+(mform.t||'08:00')+'"></div>'+
  '<div class="mlbl">يتكرر إمتى؟</div><div class="seg">'+[['d','كل يوم'],['o','مرة واحدة']].map(function(x){return '<button data-mm="'+x[0]+'" class="'+(mform.m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
- '<p class="note">«كل يوم» بيبدأ من الصفر كل يوم زي وردك اليومي. «مرة واحدة» بيفضل واقف عند آخر عدد وصلت له لحد ما تخلصه.</p>'+
+ '<p class="note">«كل يوم» بيبدأ من الصفر كل يوم زي وردك اليومي، وهيوصلك إشعار تحفيزي في المعاد ده (لو الإشعارات في الخلفية مفعّلة). نص الذكر بيفضل على تليفونك ومش بيتبعت للسيرفر — السيرفر بيحفظ المعاد بس. سيب المعاد فاضي لو مش عايز إشعار. «مرة واحدة» بيفضل واقف عند آخر عدد وصلت له لحد ما تخلصه.</p>'+
  '<button class="madd" data-msave="1">'+IC('check',18)+'احفظ الذكر</button>'+
  '</div></div>'}
 function mineCView(){var x=mineGet(view.id);
@@ -227,7 +227,7 @@ function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening');
   morning:S.m.on?hhmm(P.t.fajr+15):null,evening:S.e.on?hhmm(P.t.asr+15):null,
   sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?'20:00':null,
   done:{m:mp.n>0&&mp.done>=mp.n,e:ep.n>0&&ep.done>=ep.n},
-  custom:mineList().filter(function(x){return x.m==='d'&&x.tm}).map(function(x){return {i:x.i,t:x.tm,b:x.t.slice(0,400)}})}}
+  custom:mineList().filter(function(x){return x.m==='d'&&x.tm}).map(function(x){return {i:x.i,t:x.tm}})}}
 function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
  return '<div class="sec">إشعارات في الخلفية (تجريبي)</div><div class="list st"><button class="it" data-bgp="1"'+(av?'':' disabled')+'><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>'+(on?'إلغاء الاشتراك وحذف بياناتي':'فعّل الإشعارات في الخلفية')+'</b><span id="bgs">'+bgTxt()+'</span></div></button></div>'+
  '<p class="note">بتوصل الإشعارات والتطبيق مقفول. بتتطلب نت، وإضافة التطبيق للشاشة الرئيسية. السيرفر ما بيحفظش اسمك ولا رقمك، بس عنوان إشعارات تليفونك وإعدادات التذكير، وبيتحذفوا فورًا لما تلغي الاشتراك.</p>'}
