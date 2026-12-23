@@ -12,6 +12,12 @@ CREATE TABLE IF NOT EXISTS subs (
   evening TEXT,                                -- HH:MM of the evening adhkar reminder (null = off)
   done_m TEXT NOT NULL DEFAULT '',             -- local day (YYYY-MM-DD) the morning adhkar was finished
   done_e TEXT NOT NULL DEFAULT '',             -- local day (YYYY-MM-DD) the evening adhkar was finished
+  sahoor TEXT,                                 -- HH:MM reminder before Fajr (Rajab..Ramadan only)
+  iftar TEXT,                                  -- HH:MM reminder before Maghrib
+  ashr TEXT,                                   -- HH:MM reminder in the last ten nights
+  done_s TEXT NOT NULL DEFAULT '',             -- local day the sahoor reminder was sent
+  done_i TEXT NOT NULL DEFAULT '',             -- local day the iftar reminder was sent
+  done_a TEXT NOT NULL DEFAULT '',             -- local day the last-ten-nights reminder was sent
   last_sent_ms INTEGER NOT NULL DEFAULT 0,
   last_ok_ms INTEGER NOT NULL,                -- last time the push service accepted a push (or creation)
   fail INTEGER NOT NULL DEFAULT 0,

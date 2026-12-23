@@ -12,6 +12,10 @@ export function isDue(s, nowMs) {
   const { day, min } = localParts(nowMs, s.tz || 'Africa/Cairo');
   if (s.morning && min === toMin(s.morning) && s.done_m !== day) return { due: true, kind: 'fixed', period: 'm', day };
   if (s.evening && min === toMin(s.evening) && s.done_e !== day) return { due: true, kind: 'fixed', period: 'e', day };
+  // Fasting-day reminders: sahoor before Fajr, iftar before Maghrib, and the last ten nights.
+  if (s.sahoor && min === toMin(s.sahoor) && s.done_s !== day) return { due: true, kind: 'fast', period: 's', day };
+  if (s.iftar && min === toMin(s.iftar) && s.done_i !== day) return { due: true, kind: 'fast', period: 'i', day };
+  if (s.ashr && min === toMin(s.ashr) && s.done_a !== day) return { due: true, kind: 'fast', period: 'a', day };
   if (s.interval > 0) {
     const a = toMin(s.from || '00:00'), b = toMin(s.to || '23:59');
     const inWin = a <= b ? min >= a && min <= b : min >= a || min <= b;

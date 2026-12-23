@@ -23,7 +23,7 @@ export function validate(b) {
   const st = b.settings || {};
   if (st.tz) { try { new Intl.DateTimeFormat('en', { timeZone: st.tz }); } catch { return 'bad tz'; } }
   if (st.interval != null && !(Number.isInteger(st.interval) && st.interval >= 0 && st.interval <= 1440)) return 'bad interval';
-  for (const t of [st.from, st.to, st.morning, st.evening]) if (t != null && !okTime(t)) return 'bad time';
+  for (const t of [st.from, st.to, st.morning, st.evening, st.sahoor, st.iftar, st.ashr]) if (t != null && !okTime(t)) return 'bad time';
   if (st.done != null && (typeof st.done !== 'object' || typeof st.done.m !== 'boolean' || typeof st.done.e !== 'boolean')) return 'bad done';
   return null;
 }
@@ -51,10 +51,10 @@ export async function handle(req, env, now = Date.now()) {
   const s = b.subscription, st = b.settings || {}, tz = st.tz || 'Africa/Cairo';
   // done.m / done.e mean "this period's adhkar is finished today", so the reminder can be skipped.
   const day = localParts(now, tz).day, doneM = st.done && st.done.m ? day : '', doneE = st.done && st.done.e ? day : '';
-  const vals = [tz, st.interval || 0, st.from || null, st.to || null, st.morning || null, st.evening || null, doneM, doneE];
+  const vals = [tz, st.interval || 0, st.from || null, st.to || null, st.morning || null, st.evening || null, st.sahoor || null, st.iftar || null, st.ashr || null, doneM, doneE];
   if (b.id != null) { // update an existing subscription (needs its secret)
     if (!idOk(b.id) || typeof b.token !== 'string') return json(env, { error: 'bad' }, 400);
-    const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,done_m=?,done_e=?,fail=0 WHERE id=? AND token_hash=?')
+    const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,sahoor=?,iftar=?,ashr=?,done_m=?,done_e=?,fail=0 WHERE id=? AND token_hash=?')
       .bind(s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, b.id, await sha(b.token)).run();
     if (!(r && r.meta && r.meta.changes)) return json(env, { error: 'unknown subscription' }, 404);
     return json(env, { ok: true });
@@ -64,12 +64,14 @@ export async function handle(req, env, now = Date.now()) {
   const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM subs').first();
   if (cnt && cnt.n >= (+env.MAX_SUBS || 100)) return json(env, { error: 'full' }, 503);
   const id = rnd(16), token = rnd(32);
-  await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,done_m,done_e,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+  await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,sahoor,iftar,ashr,done_m,done_e,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .bind(id, await sha(token), s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, now, now).run();
   return json(env, { ok: true, id, token });
 }
 // The two daily reminders Hazem asked for: one at morning adhkar time, one at evening adhkar time.
-const DAILY = { m: { title: '🌤️ أذكار الصباح', body: 'طمأنينة القلب وتحصينًا من الشيطان والشرور' }, e: { title: '🌙 أذكار المساء', body: 'أرح قلبك وعقلك من ضجيج الحياة' } };
+const DAILY = { m: { title: '🌤️ أذكار الصباح', body: 'طمأنينة القلب وتحصينًا من الشيطان والشرور' }, e: { title: '🌙 أذكار المساء', body: 'أرح قلبك وعقلك من ضجيج الحياة' },
+  s: { title: '🌙 تذكير السحور', body: 'قوم قبل الفجر — السحور بركة' }, i: { title: '🌙 قرب الإفطار', body: 'لا تنسَ دعاء الإفطار: ذهب الظمأ وابتلت العروق' },
+  a: { title: '🌙 العشر الأواخر', body: 'اجتهد في هذه الليالي، لعلها ليلة القدر' } };
 const MAX_FAIL = 10, STALE_MS = 30 * 864e5;
 // Free plan allows 10 ms CPU per run (~3 ms per push): cap pushes per run, the rest stay due and go next minute.
 const MAX_PER_RUN = 2;
@@ -81,17 +83,21 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
     // Rows created before morning/evening existed keep their two daily times from the legacy `fixed` list.
     let morning = r.morning, evening = r.evening;
     if (!morning && !evening) { try { const f = JSON.parse(r.fixed || '[]'); if (Array.isArray(f)) { morning = f[0] || null; evening = f[1] || null; } } catch { /* ignore */ } }
-    const s = { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, done_m: r.done_m || '', done_e: r.done_e || '', last_sent_ms: r.last_sent_ms };
+    const s = { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, done_m: r.done_m || '', done_e: r.done_e || '',
+      sahoor: r.sahoor, iftar: r.iftar, ashr: r.ashr, done_s: r.done_s || '', done_i: r.done_i || '', done_a: r.done_a || '', last_sent_ms: r.last_sent_ms };
     const d = isDue(s, now); if (!d.due) continue;
     if (attempts >= MAX_PER_RUN) break;
     attempts++;
-    const payload = d.kind === 'fixed'
+    const payload = (d.kind === 'fixed' || d.kind === 'fast')
       ? { title: DAILY[d.period].title, body: DAILY[d.period].body, tag: 'adhkar-' + d.period + '-' + d.day }
       : { title: TITLES[(Math.floor(now / 60000) * 7 + Math.floor(now / 3600000)) % TITLES.length], body: PHRASES[Math.floor(now / 60000) % PHRASES.length], tag: 'adhkar-i-' + Math.floor(now / 60000) };
     let st = 0;
     try { st = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, payload, env); } catch { st = 0; }
     if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run();
-    else if (st >= 200 && st < 300) { sent++; await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
+    else if (st >= 200 && st < 300) { sent++;
+      const col = d.kind === 'fast' ? (d.period === 's' ? 'done_s' : d.period === 'i' ? 'done_i' : 'done_a') : null;
+      if (col) await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0,' + col + '=? WHERE id=?').bind(now, now, d.day, r.id).run();
+      else await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
     else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(now, r.id).run();
   }
   return sent;
