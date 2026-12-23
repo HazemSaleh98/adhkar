@@ -78,7 +78,7 @@ const te = Date.UTC(2026, 11, 23, 13, 5); // 15:05 Cairo
 const d1 = await ck(await post('/subscribe', { subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05' } }), 200);
 const got = [];
 assert.equal(await runCron(env, tm, async (s, p) => { got.push(p); return 201; }), 1);
-assert.equal(got[0].title, 'أذكار الصباح'); assert.equal(got[0].body, 'حصنك لليوم كله، ابدأ دلوقتي.'); assert.equal(got[0].tag, 'adhkar-m-2026-12-23');
+assert.equal(got[0].title, 'أذكار الصباح'); assert.equal(got[0].body, 'طمأنينة القلب وتحصينًا من الشيطان والشرور'); assert.equal(got[0].tag, 'adhkar-m-2026-12-23');
 assert.equal(await runCron(env, tm + 60000, async () => { throw new Error('must not send twice'); }), 0);
 assert.equal(await runCron(env, te, async (s, p) => { got.push(p); return 201; }), 1);
 assert.equal(got[1].title, 'أذكار المساء'); assert.equal(got[1].body, 'خلّص يومك بالذكر، ابدأ دلوقتي.'); assert.equal(got[1].tag, 'adhkar-e-2026-12-23');
