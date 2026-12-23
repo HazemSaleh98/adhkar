@@ -239,3 +239,7 @@ body.dark .mta:focus,body.dark .mnum:focus{box-shadow:0 0 0 2px rgba(70,179,148,
 .hgear:active{transform:scale(.92)}
 /* home header: the date and the settings gear on one line, the greeting under them */
 .htop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+/* long-press on a section row: no iOS callout, and a short flash when it lands */
+.it[data-read]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.it.lpdone{background:var(--tint);transform:scale(.985)}
+.it{transition:background .15s,transform .18s}

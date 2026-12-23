@@ -142,9 +142,13 @@ function tabs(){var T=[['home','home','الرئيسية'],['fav','heart','الم
  return '<div class="tabs">'+T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(view.t===t[0]?'on':'')+'">'+IC(t[1],22)+t[2]+'</button>'}).join('')+'</div>'}
 function render(){
  document.body.className=S.dark?'dark':'';document.documentElement.style.setProperty('--fs',S.fs+'px');
+ var keep=view.t,m0=document.querySelector('.main'),r0=document.querySelector('.rbody'),c0=document.querySelector('.mc');
+ var sc={main:m0?m0.scrollTop:0,rbody:r0?r0.scrollTop:0,mc:c0?c0.scrollTop:0};
  var h;
  if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView,fav:favView};h='<div class="scr"><div class="main"'+(view.t==='tas'?' data-tapall="tas"':'')+'>'+V[view.t]()+'</div>'+tabs()+'</div>'}
- syncHist();$('#app').innerHTML=h;bind();cd()}
+ syncHist();$('#app').innerHTML=h;bind();cd();
+ if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
+  if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
 function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
  var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}),gr=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
@@ -154,7 +158,7 @@ function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Mat
  h+='<div class="chips"><div class="chip"><span class="ci">'+IC('flame',22)+'</span><b>'+an(st.cur)+'</b><small>يوم متواصل</small></div><div class="chip"><span class="ci">'+IC('beads',22)+'</span><b>'+an(histDay(today()).n)+'</b><small>ذكر اليوم</small></div></div>';
  var oc=occ(now).map(function(x){return ['اليوم',x]}).concat(occ(tm).map(function(x){return ['بكرة',x]})).slice(0,3);
  if(oc.length)h+='<div class="sec">مناسبات</div><div class="list">'+oc.map(function(x){return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[1][0],22)+'</div><div class="t"><b style="font-size:14.5px;line-height:1.7;font-weight:500">'+x[1][1]+'</b><span>'+x[0]+'</span></div></div>'}).join('')+'</div>';
- h+='<div class="sec">الأذكار</div><div class="list">'+(Object.keys(S.fav).length?'<button class="it" data-read="fav"><div class="ib">'+IC('heart',24)+'</div><div class="t"><b>المفضلة</b><span>'+an(Object.keys(S.fav).length)+' ذكر محفوظ</span></div></button>':'')+mineRow()+CATS.filter(function(c){return !c.hid}).map(function(c){var p=catProg(c.id),f=p.n?p.done/p.n:0;return '<div class="it rowc"><button class="rmain" data-read="'+c.id+'"><div class="ib">'+IC(CATIC[c.id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.n)+'</span></div></button><button class="fhb'+(favHas(c.id)?' on':'')+'" data-fc="'+c.id+'">'+IC('heart',20)+'</button></div>'}).join('')+'</div>';
+ h+='<div class="sec">الأذكار</div><div class="list">'+(Object.keys(S.fav).length?'<button class="it" data-read="fav"><div class="ib">'+IC('heart',24)+'</div><div class="t"><b>المفضلة</b><span>'+an(Object.keys(S.fav).length)+' ذكر محفوظ</span></div></button>':'')+mineRow()+CATS.filter(function(c){return !c.hid}).map(function(c){var p=catProg(c.id),f=p.n?p.done/p.n:0;return '<button class="it" data-read="'+c.id+'"><div class="ib">'+IC(CATIC[c.id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.n)+'</span></div><div class="e">'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
  h+='<div class="sec">ذكر الساعة</div><div class="quote"><div class="orn">'+IC('beads',14)+'</div><div class="tx">'+esc(r.t)+'</div><small>'+esc(r.s||'')+'</small></div>';return h}
 function prayView(){var P=ptoday(),n=nextPrayer(),c=city(),now=new Date();
  var h='<h1 class="h1">مواقيت الصلاة</h1><p class="sub">'+c[1]+' · <span class="hij">'+now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})+'</span></p>';
@@ -252,7 +256,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٦ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٧ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -296,7 +300,7 @@ function swipeRead(){var rd=document.querySelector('.scr.rd');if(!rd)return;var 
   else{if(view.i>0){view.i--;lastSwipe=Date.now();render()}}},{passive:true})}
 function bind(){
  document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){view={t:b.dataset.t};render()}});
- document.querySelectorAll('[data-read]').forEach(function(b){b.onclick=function(){var c=b.dataset.read,l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
+ document.querySelectorAll('[data-read]').forEach(function(b){b.onclick=function(){if(Date.now()-lpAt<700)return;var c=b.dataset.read,l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
  document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){view={t:'home'};render()}});
  document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){view={t:b.dataset.go};render()}});
  document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){back()}});
@@ -363,6 +367,30 @@ function bind(){
  document.querySelectorAll('[data-smonth]').forEach(function(b){b.onclick=function(){S.sm=+b.dataset.smonth;save();render()}});
  document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){rsToggle(b.dataset.sw)}});
  swipeRead();
+ /* Long-press a section row to put it in the favourites (or take it out). A normal tap still
+    opens the section: after a long-press the following click is swallowed. */
+ var lpAt=0;
+ document.querySelectorAll('[data-read]').forEach(function(b){
+  var id=b.dataset.read,ok=CATS.some(function(c){return c.id===id}),t=null,sx=0,sy=0;
+  if(!ok)return;
+  var fire=function(){t=null;lpAt=Date.now();var i=(S.fc||[]).indexOf(id),on=i<0;
+   if(on)S.fc.push(id);else S.fc.splice(i,1);save();
+   b.classList.add('lpdone');setTimeout(function(){b.classList.remove('lpdone')},450);
+   if(navigator.vibrate)navigator.vibrate(on?[18,45,18]:[12]);
+   toast(on?'اتضاف للمفضلة':'اتشال من المفضلة')};
+  var start=function(e){var p=e.touches?e.touches[0]:e;if(!p)return;sx=p.clientX;sy=p.clientY;clearTimeout(t);t=setTimeout(fire,500)};
+  var move=function(e){var p=e.touches?e.touches[0]:e;if(!p)return;if(Math.abs(p.clientX-sx)>10||Math.abs(p.clientY-sy)>10){clearTimeout(t);t=null}};
+  var end=function(){if(t){clearTimeout(t);t=null}};
+  b.addEventListener('touchstart',start,{passive:true});
+  b.addEventListener('touchmove',move,{passive:true});
+  b.addEventListener('touchend',end,{passive:true});
+  b.addEventListener('touchcancel',end,{passive:true});
+  b.addEventListener('mousedown',start);
+  b.addEventListener('mousemove',move);
+  b.addEventListener('mouseup',end);
+  b.addEventListener('mouseleave',end);
+  b.addEventListener('contextmenu',function(e){e.preventDefault()});
+ });
  var tz=document.querySelector('.scr.rd');if(tz&&view.t==='read')tz.onclick=function(e){if(Date.now()-lastSwipe<500)return;if(e.target.closest&&e.target.closest('button'))return;tap()};
  document.querySelectorAll('[data-fc]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var id=b.dataset.fc,i=(S.fc||[]).indexOf(id);if(i<0)S.fc.push(id);else S.fc.splice(i,1);save();render()}});
  document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var d=DH[+b.dataset.open],c=d.c[0],l=list(c),i=0;for(;i<l.length;i++)if(l[i].id===d.id)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
