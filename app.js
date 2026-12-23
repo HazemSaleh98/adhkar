@@ -69,7 +69,7 @@ var TH={7:'t-rajab',8:'t-shaban',9:'t-ramadan'};
 var SD={
  7:{n:'رجب',lbl:'رجب · شهر الزرع',
     msg:'رجب شهر الزرع: ازرع فيه استغفارًا وصدقًا، تحصد في رمضان قربًا.',
-    wird:[['ist','استغفار','١٠٠ مرة · ورد رجب','١٠٠','beads'],['qur','قرآن','صفحتان يوميًا','٢','book'],['sawm','صيام','الاثنين والخميس','اليوم','sun'],['sdq','صدقة','ولو بدرهم','يومي','coin'],['qiy','قيام','ركعتان قبل النوم','١٠','moon']],
+    wird:[['ist','استغفار','١٠٠ مرة · ورد رجب','١٠٠','beads'],['qur','قرآن','صفحتان يوميًا','٢','book'],['sawm','صيام','الاثنين والخميس','اليوم','sun'],['sdq','صدقة','ولو بجنيه','يومي','coin'],['qiy','قيام','ركعتان قبل النوم','١٠','moon']],
     rows:[['أذكار الاستغفار','ورد رجب','rj_ghufran','beads'],['دعاء رؤية الهلال','بداية الشهر','rj_hilal','moon'],['أذكار الثبات','تسابيح قصيرة','tasbih','beads'],['ختمة قصيرة','وردك القرآني','quran','book']]},
  8:{n:'شعبان',lbl:'شعبان · شهر الصيام والقرآن',
     msg:'شعبان يهيّئ القلب لرمضان: أكثر من الصيام والقرآن، فقد كان النبي ﷺ يكثر صيامه.',
@@ -202,7 +202,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٨ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٩ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
