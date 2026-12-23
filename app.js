@@ -242,7 +242,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٤ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٥ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -292,7 +292,7 @@ function bind(){
  var gp=document.querySelector('[data-gopray]');if(gp)gp.onclick=function(){view={t:'pray'};render()};
  var ag=document.querySelector('[data-again]');if(ag)ag.onclick=function(){var p=dayP();Object.keys(p).forEach(function(k){if(k.indexOf(view.id+'|')===0)delete p[k]});save();view.i=0;render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}};
  document.querySelectorAll('[data-nav]').forEach(function(b){b.onclick=function(){view.i=Math.max(0,view.i+ +b.dataset.nav);render()}});
- var tap=function(){var l=list(view.id),d=l[view.i],p=dayP(),k=view.id+'|'+d.id;if((p[k]||0)>=d.k)return;p[k]=(p[k]||0)+1;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(12);
+ var tap=function(){var l=list(view.id),d=l[view.i],p=dayP();if(!d)return;var k=view.id+'|'+d.id;if((p[k]||0)>=d.k)return;p[k]=(p[k]||0)+1;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(12);tock();
   var done=p[k]>=d.k,c=document.querySelector('.ctr');c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse');
   var pr=c.querySelector('.pr'),r=+pr.getAttribute('r'),C=2*Math.PI*r;pr.setAttribute('stroke-dashoffset',C*(1-p[k]/d.k));
   if(done){c.classList.add('dn');c.querySelector('b').innerHTML=IC('check',34);if(navigator.vibrate)navigator.vibrate([20,40,20]);if(view.id==='morning'||view.id==='evening'){try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}setTimeout(advance,650)}else c.querySelector('b').textContent=an(p[k])};
@@ -352,7 +352,7 @@ function bind(){
  document.querySelectorAll('[data-smonth]').forEach(function(b){b.onclick=function(){S.sm=+b.dataset.smonth;save();render()}});
  document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){rsToggle(b.dataset.sw)}});
  swipeRead();
- var tz=document.querySelector('[data-tapzone]');if(tz)tz.onclick=function(e){if(Date.now()-lastSwipe<500)return;if(!e.target.closest('button'))tap()};
+ var tz=document.querySelector('.scr.rd');if(tz&&view.t==='read')tz.onclick=function(e){if(Date.now()-lastSwipe<500)return;if(e.target.closest&&e.target.closest('button'))return;tap()};
  document.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var id=+b.dataset.fav;S.fav[id]=!S.fav[id];if(!S.fav[id])delete S.fav[id];save();render()}});
  document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){openShare(DH[+b.dataset.share])}});
  var tb=document.querySelector('[data-tas]');if(tb)tb.onclick=function(e){e.stopPropagation();tasTap()};
