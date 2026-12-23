@@ -225,3 +225,4 @@ body.dark .madd{color:#08211b}
 .mdel{color:#c4493a}
 .mta:focus,.mnum:focus{outline:0;box-shadow:0 0 0 2px rgba(42,122,102,.38)}
 body.dark .mta:focus,body.dark .mnum:focus{box-shadow:0 0 0 2px rgba(70,179,148,.45)}
+.mnote{text-align:right;padding:0 4px;margin:12px 0 0;font-size:12.5px;line-height:1.9;color:var(--mut)}

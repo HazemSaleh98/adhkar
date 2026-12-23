@@ -187,7 +187,7 @@ function mineAddView(){
  '<div class="mlbl">العدد اللي عايزه</div><input class="mnum" id="mnum" type="text" inputmode="numeric" autocomplete="off" value="١٠٠">'+
 '<div id="mtw"><div class="mlbl">معاد الإشعار كل يوم</div><input class="mnum" id="mtime" type="time" value="'+(mform.t||'08:00')+'"></div>'+
  '<div class="mlbl">يتكرر إمتى؟</div><div class="seg">'+[['d','كل يوم'],['o','مرة واحدة']].map(function(x){return '<button data-mm="'+x[0]+'" class="'+(mform.m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
- '<p class="note">«كل يوم» بيبدأ من الصفر كل يوم زي وردك اليومي، وهيوصلك إشعار تحفيزي في المعاد ده (لو الإشعارات في الخلفية مفعّلة). نص الذكر بيفضل على تليفونك ومش بيتبعت للسيرفر — السيرفر بيحفظ المعاد بس. سيب المعاد فاضي لو مش عايز إشعار. «مرة واحدة» بيفضل واقف عند آخر عدد وصلت له لحد ما تخلصه.</p>'+
+ '<p class="note mnote">الإشعار بيوصلك في المعاد ده، ونص الذكر بيفضل على تليفونك. سيب المعاد فاضي لو مش عايز إشعار.</p>'+
  '<button class="madd" data-msave="1">'+IC('check',18)+'احفظ الذكر</button>'+
  '</div></div>'}
 function mineCView(){var x=mineGet(view.id);
@@ -242,7 +242,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٠ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٣١ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
