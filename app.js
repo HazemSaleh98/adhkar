@@ -3,7 +3,7 @@ var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30'},e:{on:true,t:'17:00'},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0},d)}
+ return Object.assign({fav:{},prog:{},tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30'},e:{on:true,t:'17:00'},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[]},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function today(){return dkey(new Date())}
@@ -64,6 +64,14 @@ function streaks(){var cur=0,best=0,run=0,d=new Date(),ks=Object.keys(S.hist).fi
  while(S.hist[dkey(t)]&&S.hist[dkey(t)].d){cur++;t.setDate(t.getDate()-1)}
  return {cur:cur,best:Math.max(best,cur)}}
 function getC(m){var c=S.ctr[m];if(c.d!==today()){c.d=today();c.n=0}return c}
+/* ===== أذكاري: المستخدم بيكتب الذكر والعدد بنفسه ===== */
+function mineList(){if(!S.mine)S.mine=[];return S.mine}
+function mineGet(id){return mineList().filter(function(x){return x.i===id})[0]}
+function mineC(x){return (x.m==='d'&&x.d!==today())?0:(x.c||0)}
+function mineBump(x){if(x.m==='d'&&x.d!==today()){x.d=today();x.c=0}x.c=(x.c||0)+1}
+function mineDone(x){return mineC(x)>=x.n}
+var mform={m:'d'}
+function mineRow(){return '<button class="it" data-mine="1"><div class="ib">'+IC('beads',24)+'</div><div class="t"><b>أذكاري</b><span>'+(mineList().length?'ذكورك الخاصة · '+an(mineList().length):'اكتب ذكرك وحدد العدد')+'</span></div><div class="e">'+IC('chev',16)+'</div></button>'}
 /* ===== استعداد رمضان: رجب · شعبان · رمضان ===== */
 var TH={7:'t-rajab',8:'t-shaban',9:'t-ramadan'};
 var SD={
@@ -135,7 +143,7 @@ function tabs(){var T=[['home','home','الرئيسية'],['pray','mosque','ال
 function render(){
  document.body.className=S.dark?'dark':'';document.documentElement.style.setProperty('--fs',S.fs+'px');
  var h;
- if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView};h='<div class="scr"><div class="main">'+V[view.t]()+'</div>'+tabs()+'</div>'}
+ if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView};h='<div class="scr"><div class="main">'+V[view.t]()+'</div>'+tabs()+'</div>'}
  syncHist();$('#app').innerHTML=h;bind();cd()}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
 function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
@@ -146,7 +154,7 @@ function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Mat
  h+='<div class="chips"><div class="chip"><span class="ci">'+IC('flame',22)+'</span><b>'+an(st.cur)+'</b><small>يوم متواصل</small></div><div class="chip"><span class="ci">'+IC('beads',22)+'</span><b>'+an(histDay(today()).n)+'</b><small>ذكر اليوم</small></div></div>';
  var oc=occ(now).map(function(x){return ['اليوم',x]}).concat(occ(tm).map(function(x){return ['بكرة',x]})).slice(0,3);
  if(oc.length)h+='<div class="sec">مناسبات</div><div class="list">'+oc.map(function(x){return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[1][0],22)+'</div><div class="t"><b style="font-size:14.5px;line-height:1.7;font-weight:500">'+x[1][1]+'</b><span>'+x[0]+'</span></div></div>'}).join('')+'</div>';
- h+='<div class="sec">الأذكار</div><div class="list">'+(Object.keys(S.fav).length?'<button class="it" data-read="fav"><div class="ib">'+IC('heart',24)+'</div><div class="t"><b>المفضلة</b><span>'+an(Object.keys(S.fav).length)+' ذكر محفوظ</span></div></button>':'')+CATS.filter(function(c){return !c.hid}).map(function(c){var p=catProg(c.id),f=p.n?p.done/p.n:0;return '<button class="it" data-read="'+c.id+'"><div class="ib">'+IC(CATIC[c.id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.n)+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></button>'}).join('')+'</div>';
+ h+='<div class="sec">الأذكار</div><div class="list">'+(Object.keys(S.fav).length?'<button class="it" data-read="fav"><div class="ib">'+IC('heart',24)+'</div><div class="t"><b>المفضلة</b><span>'+an(Object.keys(S.fav).length)+' ذكر محفوظ</span></div></button>':'')+mineRow()+CATS.filter(function(c){return !c.hid}).map(function(c){var p=catProg(c.id),f=p.n?p.done/p.n:0;return '<button class="it" data-read="'+c.id+'"><div class="ib">'+IC(CATIC[c.id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.n)+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></button>'}).join('')+'</div>';
  h+='<div class="sec">ذكر الساعة</div><div class="quote"><div class="orn">'+IC('beads',14)+'</div><div class="tx">'+esc(r.t)+'</div><small>'+esc(r.s||'')+'</small></div>';return h}
 function prayView(){var P=ptoday(),n=nextPrayer(),c=city(),now=new Date();
  var h='<h1 class="h1">مواقيت الصلاة</h1><p class="sub">'+c[1]+' · <span class="hij">'+now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})+'</span></p>';
@@ -161,6 +169,36 @@ function tasView(){var m=S.tm,seg='<div class="seg">'+[['free','حرة'],['ist',
  else{var c=getC(m),txt=m==='ist'?'أَسْتَغْفِرُ اللَّهَ':'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ';
   h+='<div class="ctxt">'+txt+'</div><button class="big" data-ctrm="'+m+'">'+ring(260,7,c.n/c.g,c.n>=c.g?'var(--acc2)':'var(--gold)','var(--line)')+'<span class="n"><b>'+an(c.n)+'</b><small>الهدف '+an(c.g)+'</small></span></button><div class="seg sm">'+[33,100,300,1000].map(function(x){return '<button data-goal="'+x+'" class="'+(c.g===x?'on':'')+'">'+an(x)+'</button>'}).join('')+'</div><div class="tot">'+(c.n>=c.g?'ما شاء الله، حققت هدف اليوم':'باقي '+an(c.g-c.n)+' لهدف اليوم')+'</div><button class="btn o" data-ctrr="'+m+'" style="display:flex;gap:8px;align-items:center">'+IC('reset',18)+'تصفير اليوم</button>'}
  return h+'</div>'}
+function mineView(){var l=mineList();
+ var h='<div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>أذكاري</h3><span style="width:42px"></span></div>'+
+ '<p class="sub" style="text-align:center;margin:0 0 18px">اكتب الذكر والعدد اللي انت عايزه، والتطبيق يعدّ لحد ما تخلص</p>';
+ if(!l.length){
+  h+='<div class="mempty"><div class="ic">'+IC('beads',26)+'</div><b>لسه مفيش أذكار خاصة</b><p>اضغط «أضف ذكرًا»، اكتب الذكر وحدد العدد، وهيتحفظ على تليفونك ويفضل معاك.</p></div>';
+ }else{
+  h+='<div class="list">'+l.map(function(x){var c=mineC(x),f=x.n?Math.min(1,c/x.n):0,dn=c>=x.n;
+   return '<button class="mrow" data-mine-open="'+x.i+'"><div class="t"><b>'+esc(x.t)+'</b><span>'+an(c)+' من '+an(x.n)+(dn?' · تمّ':'')+'<i class="mbadge">'+(x.m==='d'?'ورد يومي':'مرة واحدة')+'</i></span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span>'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
+ }
+ h+='<button class="madd" data-mine-add="1">'+IC('plus',18)+'أضف ذكرًا</button>';
+ return h}
+function mineAddView(){
+ return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>ذكر جديد</h3><span style="width:42px"></span></div>'+
+ '<div class="mc" style="align-items:stretch">'+
+ '<div class="mlbl">نص الذكر</div><textarea class="mta" id="mtxt" maxlength="600" placeholder="اكتب الذكر هنا…"></textarea>'+
+ '<div class="mlbl">العدد اللي عايزه</div><input class="mnum" id="mnum" type="number" inputmode="numeric" min="1" max="100000" value="100">'+
+ '<div class="mlbl">يتكرر إمتى؟</div><div class="seg">'+[['d','كل يوم'],['o','مرة واحدة']].map(function(x){return '<button data-mm="'+x[0]+'" class="'+(mform.m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
+ '<p class="note">«كل يوم» بيبدأ من الصفر كل يوم زي وردك اليومي. «مرة واحدة» بيفضل واقف عند آخر عدد وصلت له لحد ما تخلصه.</p>'+
+ '<button class="madd" data-msave="1">'+IC('check',18)+'احفظ الذكر</button>'+
+ '</div></div>'}
+function mineCView(){var x=mineGet(view.id);
+ if(!x)return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>أذكاري</h3><span style="width:42px"></span></div><div class="mc"><p class="note">الذكر ده مش موجود.</p></div></div>';
+ var c=mineC(x),dn=c>=x.n,f=x.n?Math.min(1,c/x.n):0,fs=x.t.length>220?18:x.t.length>120?20:23;
+ return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+(x.m==='d'?'ورد يومي':'مرة واحدة')+'</h3><span style="width:42px"></span></div>'+
+ '<div class="mc">'+
+ '<div class="mctext" style="font-size:'+fs+'px">'+esc(x.t)+'</div>'+
+ '<button class="mctr'+(dn?' dn':'')+'" data-mine-tap="1">'+ring(260,7,f,dn?'var(--acc2)':'var(--gold)','var(--line)')+'<span class="n"><b>'+(dn?IC('check',40):an(c))+'</b><small>من '+an(x.n)+'</small></span></button>'+
+ '<div class="mmeta">'+(dn?'ما شاء الله، خلصت الذكر':'باقي '+an(Math.max(0,x.n-c)))+'</div>'+
+ '<div class="mrow2"><button class="btn o" data-mine-reset="1">تصفير</button><button class="btn o mdel" data-mine-del="1">حذف</button></div>'+
+ '</div></div>'}
 function statView(){var st=streaks(),days=['ح','ن','ث','ر','خ','ج','س'],bars=[],mx=1,i,t=new Date();
  for(i=6;i>=0;i--){var d=new Date();d.setDate(t.getDate()-i);var h=S.hist[dkey(d)]||{n:0,d:false};bars.push({l:days[d.getDay()],n:h.n,d:h.d,t:i===0});if(h.n>mx)mx=h.n}
  var mp=catProg('morning'),ep=catProg('evening'),I=getC('ist'),Sa=getC('sal');
@@ -202,7 +240,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٨ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٩ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -257,6 +295,28 @@ function bind(){
   var pr=c.querySelector('.pr'),r=+pr.getAttribute('r'),C=2*Math.PI*r;pr.setAttribute('stroke-dashoffset',C*(1-p[k]/d.k));
   if(done){c.classList.add('dn');c.querySelector('b').innerHTML=IC('check',34);if(navigator.vibrate)navigator.vibrate([20,40,20]);if(view.id==='morning'||view.id==='evening'){try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}setTimeout(advance,650)}else c.querySelector('b').textContent=an(p[k])};
  var ct=document.querySelector('[data-ctr]');if(ct)ct.onclick=function(e){e.stopPropagation();tap()};
+ document.querySelectorAll('[data-mine]').forEach(function(b){b.onclick=function(){view={t:'mine'};render()}});
+ document.querySelectorAll('[data-mine-add]').forEach(function(b){b.onclick=function(){mform={m:'d'};view={t:'mineadd'};render()}});
+ document.querySelectorAll('[data-mm]').forEach(function(b){b.onclick=function(){mform.m=b.dataset.mm;document.querySelectorAll('[data-mm]').forEach(function(o){o.classList.toggle('on',o.dataset.mm===mform.m)})}});
+ document.querySelectorAll('[data-msave]').forEach(function(b){b.onclick=function(){
+  var ta=document.querySelector('#mtxt'),ni=document.querySelector('#mnum');
+  var t=((ta&&ta.value)||'').replace(/\s+$/,'').replace(/^\s+/,''),n=Math.round(+((ni&&ni.value)||0));
+  if(!t){toast('اكتب نص الذكر الأول');return}
+  if(!(n>0)){toast('اكتب عدد صحيح أكبر من صفر');return}
+  if(n>100000)n=100000;
+  mineList().push({i:'m'+Date.now().toString(36),t:t.slice(0,600),n:n,m:mform.m,c:0,d:today()});
+  save();view={t:'mine'};render();toast('تم حفظ الذكر')}});
+ document.querySelectorAll('[data-mine-open]').forEach(function(b){b.onclick=function(){view={t:'minec',id:b.dataset.mineOpen};render()}});
+ var mt=document.querySelector('[data-mine-tap]');if(mt)mt.onclick=function(){var x=mineGet(view.id);if(!x||mineDone(x))return;
+  mineBump(x);recordCount(1);save();
+  var c=mineC(x),dn=c>=x.n,pr=mt.querySelector('.pr'),r=+pr.getAttribute('r'),C=2*Math.PI*r;
+  pr.setAttribute('stroke-dashoffset',C*(1-c/x.n));
+  mt.querySelector('b').textContent=an(c);
+  var mm=document.querySelector('.mmeta');if(mm)mm.textContent=dn?'ما شاء الله، خلصت الذكر':'باقي '+an(Math.max(0,x.n-c));
+  if(navigator.vibrate)navigator.vibrate(dn?[30,50,30]:8);
+  if(dn){mt.classList.add('dn');mt.querySelector('b').innerHTML=IC('check',40);toast('ما شاء الله، خلصت الذكر')}};
+ document.querySelectorAll('[data-mine-reset]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;x.c=0;x.d=today();save();render()}});
+ document.querySelectorAll('[data-mine-del]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;if(!confirm('تحذف الذكر ده؟'))return;S.mine=mineList().filter(function(y){return y.i!==x.i});save();view={t:'mine'};render()}});
  document.querySelectorAll('[data-season]').forEach(function(b){b.onclick=function(){view={t:'season'};render()}});
  document.querySelectorAll('[data-smonth]').forEach(function(b){b.onclick=function(){S.sm=+b.dataset.smonth;save();render()}});
  document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){rsToggle(b.dataset.sw)}});

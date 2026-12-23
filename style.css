@@ -187,3 +187,39 @@ body.dark .sdot svg{stroke:#08120f}
 body.dark .pbar{background:rgba(255,255,255,.10)}
 body.dark .smsg{background:linear-gradient(180deg,#1b1610,#241c12);border-color:rgba(216,180,104,.30)}
 body.dark .scard .si,body.dark .season .it .ib{background:var(--stint);color:var(--sacc)}
+
+/* ---- أذكاري: المستخدم بيكتب الذكر والعدد ---- */
+.mtop{padding:calc(env(safe-area-inset-top) + 12px) 16px 6px;display:flex;align-items:center;gap:10px}
+.mtop h3{flex:1;margin:0;font-size:17px;font-weight:600;text-align:center}
+.mrow{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;border:0;background:none;text-align:right;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow:active{background:var(--tint)}
+.mrow .t{flex:1;min-width:0}
+.mrow .t b{display:block;font-family:'Amiri',serif;font-size:17px;font-weight:400;line-height:1.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .t span{font-size:12.5px;color:var(--mut)}
+.mrow .e{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;flex:none}
+.mbadge{display:inline-block;font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:999px;background:var(--tint);color:var(--acc);margin-inline-start:7px;vertical-align:1px}
+.mempty{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:28px 20px;text-align:center;border:1px solid var(--line)}
+.mempty .ic{width:56px;height:56px;border-radius:18px;background:var(--tint);color:var(--acc);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.mempty b{display:block;font-size:16px;font-weight:600;margin-bottom:8px}
+.mempty p{margin:0;color:var(--mut);font-size:13px;line-height:1.9}
+.madd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:18px;padding:15px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;margin:18px 0 0;box-shadow:0 10px 22px rgba(23,89,74,.22)}
+.madd:active{transform:scale(.985)}
+body.dark .madd{color:#08211b}
+.mta{width:100%;min-height:128px;border:0;border-radius:18px;padding:16px;font-family:'Amiri',serif;font-size:20px;line-height:1.95;background:var(--card);color:var(--ink);box-shadow:var(--sh);resize:vertical;text-align:right;-webkit-user-select:text;user-select:text}
+.mnum{width:120px;border:0;border-radius:14px;padding:11px 14px;font-family:inherit;font-size:18px;font-weight:600;text-align:center;background:var(--tint);color:var(--acc)}
+.mlbl{font-size:13px;color:var(--mut);font-weight:500;margin:20px 4px 8px}
+.mc{flex:1;overflow-y:auto;padding:16px 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;align-items:center}
+.mc .seg{margin:6px 0 0;align-self:stretch}
+.mc .seg button{flex:1}
+.mctext{font-family:'Amiri',serif;line-height:2;text-align:center;margin:8px 0 24px;color:var(--ink);white-space:pre-line}
+.mctr{position:relative;border:0;background:none;width:260px;height:260px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.mctr:active{transform:scale(.985)}
+.mctr .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mctr .n b{font-size:46px;font-weight:600;color:var(--ink);line-height:1}
+.mctr .n small{font-size:13px;color:var(--mut)}
+.mctr.dn .n b{color:var(--acc2);display:flex}
+.mmeta{margin-top:16px;font-size:13.5px;color:var(--mut);text-align:center}
+.mrow2{display:flex;gap:10px;margin-top:20px;justify-content:center}
+.mrow2 .btn{padding:12px 24px;font-size:14px}
+.mdel{color:#c4493a}
