@@ -3,7 +3,7 @@ var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30'},e:{on:true,t:'17:00'},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[]},d)}
+ return Object.assign({fav:{},prog:{},tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30'},e:{on:true,t:'17:00'},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[]},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function dkey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function today(){return dkey(new Date())}
@@ -235,14 +235,14 @@ function bgTxt(){var P=window.AdhkarPush;if(!P||!P.available())return 'مش مت
 function setView(){var iv=S.iv;
  return '<h1 class="h1">الإعدادات</h1><p class="sub" style="margin-bottom:20px">التذكيرات والمظهر</p>'+
  '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+row('clock','الوقت','<input type="time" data-k="m.t" value="'+S.m.t+'">')+row('sunset','أذكار المساء',sw('e.on',S.e.on))+row('clock','الوقت','<input type="time" data-k="e.t" value="'+S.e.t+'">')+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
- '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div><p class="note" id="ivs">'+ivStatus()+'</p>'+
+ '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div><p class="note" id="ivs">'+ivStatus()+'</p>'+
  '<div class="list st"><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b></div></button></div>'+
  '<p class="note">الإشعارات بتوصل والتطبيق مفتوح. على الآيفون، أضف التطبيق للشاشة الرئيسية الأول.</p>'+
  bgSec()+
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٣ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٤ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -320,15 +320,27 @@ function bind(){
   pr.setAttribute('stroke-dashoffset',C*(1-c/x.n));
   mt.querySelector('b').textContent=an(c);
   var mm=document.querySelector('.mmeta');if(mm)mm.textContent=dn?'ما شاء الله، خلصت الذكر':'باقي '+an(Math.max(0,x.n-c));
-  if(navigator.vibrate)navigator.vibrate(dn?[30,50,30]:8);
+  if(navigator.vibrate)navigator.vibrate(dn?[30,50,30]:8);tock();
   if(dn){mt.classList.add('dn');pr.setAttribute('stroke','var(--acc2)');mt.querySelector('b').innerHTML=IC('check',40);toast('ما شاء الله، خلصت الذكر')}};
  if(mt)mt.onclick=function(e){e.stopPropagation();mineTap()};
  /* Tapping anywhere on a counter screen counts: the text and the empty space around the ring, not
     just the ring. Every button (back, reset, delete, the ring, the tabs, the segments) is
     excluded, and a scroll drag or a swipe is never counted as a tap. */
  var tasTap=function(){if(view.t!=='tas')return;
-  if(S.tm==='free'){S.tas++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(S.tt&&S.tas%S.tt===0?[30,50,30]:8);render()}
-  else{var c=getC(S.tm),was=c.n>=c.g;c.n++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(c.n===c.g?[30,50,30]:8);if(c.n===c.g&&!was)toast('ما شاء الله، حققت هدف اليوم');render()}};
+  var big=document.querySelector('.main .big'),pr=big&&big.querySelector('.pr'),num=big&&big.querySelector('.n b'),small=big&&big.querySelector('.n small'),tot=document.querySelector('.main .tot');
+  var off=function(f){if(!pr)return;var r=+pr.getAttribute('r'),C=2*Math.PI*r;pr.setAttribute('stroke-dashoffset',C*(1-Math.max(0,Math.min(1,f))))};
+  if(S.tm==='free'){S.tas++;recordCount(1);save();
+   var t=S.tt==null?33:S.tt,n=t?S.tas%t:S.tas,lap=t?Math.floor(S.tas/t):0;
+   if(num)num.textContent=an(n);if(small&&t)small.textContent='من '+an(t);
+   off(t?n/t:0);if(tot)tot.textContent='الإجمالي '+an(S.tas)+(lap?' · '+an(lap)+' دورة':'');
+   if(navigator.vibrate)navigator.vibrate(t&&S.tas%t===0?[30,50,30]:8)}
+  else{var c=getC(S.tm),was=c.n>=c.g;c.n++;recordCount(1);save();
+   if(num)num.textContent=an(c.n);off(c.n/c.g);
+   if(c.n>=c.g&&pr)pr.setAttribute('stroke','var(--acc2)');
+   if(tot)tot.textContent=c.n>=c.g?'ما شاء الله، حققت هدف اليوم':'باقي '+an(Math.max(0,c.g-c.n))+' لهدف اليوم';
+   if(navigator.vibrate)navigator.vibrate(c.n===c.g?[30,50,30]:8);
+   if(c.n===c.g&&!was)toast('ما شاء الله، حققت هدف اليوم')}
+  tock()};
  var ta=document.querySelector('[data-tapall]');
  if(ta){var tx0=0,ty0=0,tmoved=false,tkind=ta.getAttribute('data-tapall');
   ta.addEventListener('touchstart',function(e){if(e.touches.length===1){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY}tmoved=false},{passive:true});
@@ -360,6 +372,14 @@ var reg=null;
 var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov'))location.reload()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r}).catch(function(){});
 var AC=null;function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+/* A short soft click for every count, built in the audio context (no file, no music). The first
+   touch anywhere unlocks the context, so the very first tap already ticks. */
+function tock(){if(!S.tick||!AC||AC.state!=='running')return;try{
+ var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+ o.type='triangle';o.frequency.setValueAtTime(1180,t);o.frequency.exponentialRampToValueAtTime(620,t+.055);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.085,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.075);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.09)}catch(e){}}
+['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
 ['touchstart','click'].forEach(function(n){document.addEventListener(n,unlock,{passive:true})});
 function chime(){if(!S.snd||!AC||AC.state!=='running')return;try{[[660,0],[880,.22]].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+f[1];o.type='sine';o.frequency.value=f[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.75)})}catch(e){}}
 var wlk=null;function applyWL(){if(!('wakeLock' in navigator))return;if(S.wl&&!document.hidden&&!wlk){navigator.wakeLock.request('screen').then(function(l){wlk=l;l.addEventListener('release',function(){wlk=null})}).catch(function(){})}else if(!S.wl&&wlk){wlk.release();wlk=null}}
