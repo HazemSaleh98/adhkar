@@ -158,7 +158,7 @@ function statView(){var st=streaks(),days=['ح','ن','ث','ر','خ','ج','س'],b
  for(i=6;i>=0;i--){var d=new Date();d.setDate(t.getDate()-i);var h=S.hist[dkey(d)]||{n:0,d:false};bars.push({l:days[d.getDay()],n:h.n,d:h.d,t:i===0});if(h.n>mx)mx=h.n}
  var mp=catProg('morning'),ep=catProg('evening'),I=getC('ist'),Sa=getC('sal');
  var h='<h1 class="h1">إنجازك</h1><p class="sub" style="margin-bottom:18px">استمرارك أهم من الكثرة</p>';
- h+='<div class="hero"><div class="k">'+IC('flame',18)+'أيام متواصلة</div><h2 style="font-size:54px;margin:2px 0">'+an(st.cur)+'</h2><p>أطول سلسلة: '+an(st.best)+' · اليوم يُحتسب لما تُتمّ أذكار الصباح أو المساء</p></div>';
+ h+='<div class="hero"><div class="k">'+IC('flame',18)+'أيام متواصلة</div><h2 style="font-size:54px;margin:2px 0">'+an(st.cur)+'</h2><p class="stn">أطول سلسلة: '+an(st.best)+' · اليوم يُحتسب لما تُتمّ أذكار الصباح أو المساء</p></div>';
  h+='<div class="sec">آخر ٧ أيام</div><div class="card2"><div class="bars">'+bars.map(function(b){return '<div class="bc"><div class="bv'+(b.t?' tn':'')+'" style="height:'+Math.max(6,Math.round(b.n/mx*100))+'px"></div><small>'+an(b.n)+'</small><i class="'+(b.d?'dn':'')+'">'+b.l+'</i></div>'}).join('')+'</div></div>';
  h+='<div class="chips"><div class="chip"><span class="ci">'+IC('beads',22)+'</span><b>'+an(S.total)+'</b><small>إجمالي الأذكار</small></div><div class="chip"><span class="ci">'+IC('check',22)+'</span><b>'+an(Object.keys(S.hist).filter(function(k){return S.hist[k].d}).length)+'</b><small>أيام مكتملة</small></div></div>';
  h+='<div class="sec">اليوم</div><div class="list">'+[['sunrise','أذكار الصباح',mp.done,mp.n],['sunset','أذكار المساء',ep.done,ep.n],['moon','الاستغفار',I.n,I.g],['mosque','الصلاة على النبي ﷺ',Sa.n,Sa.g]].map(function(x){var f=x[3]?x[2]/x[3]:0;return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[0],22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+an(x[2])+' / '+an(x[3])+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></div>'}).join('')+'</div>';return h}
@@ -195,7 +195,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٤ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٥ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
