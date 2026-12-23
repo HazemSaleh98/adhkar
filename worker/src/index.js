@@ -1,11 +1,12 @@
 import { sendPush, b64u } from './webpush.js';
-import { isDue, localParts } from './schedule.js';
+import { isDue, dueCustom, localParts } from './schedule.js';
 // Generic texts only: the server knows nothing about the user.
 const PHRASES = ['سبحان الله وبحمده، سبحان الله العظيم', 'أستغفر الله وأتوب إليه', 'لا حول ولا قوة إلا بالله', 'اللهم صلِّ وسلِّم على نبينا محمد', 'سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر'];
 const HOSTS = [/^web\.push\.apple\.com$/, /^[a-z0-9.-]+\.push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^[a-z0-9.-]+\.notify\.windows\.com$/];
 // Plain wording about keeping up the remembrance (no hadith quotations).
 const TITLES = ['داوم على ذكر الله', 'لا تفتر عن ذكر الله', 'أكثر من ذكر الله', 'اذكر الله كثيرًا'];
-const MAX_BODY = 2048;
+const MAX_BODY = 4096;
+const CUSTOM_MAX = 20, CUSTOM_TEXT = 400;
 const enc = new TextEncoder();
 const hdr = (env) => ({ 'Access-Control-Allow-Origin': env.ALLOW_ORIGIN, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST,GET,OPTIONS', Vary: 'Origin', 'Cache-Control': 'no-store' });
 const json = (env, o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json', ...hdr(env) } });
@@ -25,7 +26,23 @@ export function validate(b) {
   if (st.interval != null && !(Number.isInteger(st.interval) && st.interval >= 0 && st.interval <= 1440)) return 'bad interval';
   for (const t of [st.from, st.to, st.morning, st.evening, st.sahoor, st.iftar, st.ashr]) if (t != null && !okTime(t)) return 'bad time';
   if (st.done != null && (typeof st.done !== 'object' || typeof st.done.m !== 'boolean' || typeof st.done.e !== 'boolean')) return 'bad done';
+  if (st.custom != null) {
+    if (!Array.isArray(st.custom) || st.custom.length > CUSTOM_MAX) return 'bad custom';
+    for (const c of st.custom) {
+      if (!c || typeof c.i !== 'string' || !/^[A-Za-z0-9_-]{1,32}$/.test(c.i)) return 'bad custom id';
+      if (!okTime(c.t)) return 'bad custom time';
+      if (typeof c.b !== 'string' || !c.b.trim() || c.b.length > CUSTOM_TEXT) return 'bad custom text';
+    }
+  }
   return null;
+}
+// Keep the phone's custom reminders in step with the app: upsert what it sent, drop what it removed.
+// done_day is left alone so a reminder that already went out today is not sent twice.
+async function putCustom(env, subId, items) {
+  const keep = (items || []).map((c) => c.i.slice(0, 32));
+  const { results } = await env.DB.prepare('SELECT idx FROM custom WHERE sub_id=?').bind(subId).all();
+  for (const row of results || []) if (!keep.includes(row.idx)) await env.DB.prepare('DELETE FROM custom WHERE sub_id=? AND idx=?').bind(subId, row.idx).run();
+  for (const c of items || []) await env.DB.prepare("INSERT INTO custom (sub_id,idx,t,body,done_day) VALUES (?,?,?,?,'') ON CONFLICT(sub_id,idx) DO UPDATE SET t=excluded.t,body=excluded.body").bind(subId, c.i.slice(0, 32), c.t, c.b.slice(0, CUSTOM_TEXT)).run();
 }
 async function readJson(req) {
   const text = await req.text();
@@ -45,7 +62,9 @@ export async function handle(req, env, now = Date.now()) {
   if (u.pathname === '/unsubscribe') {
     if (!idOk(b.id) || typeof b.token !== 'string' || b.token.length > 100) return json(env, { error: 'bad' }, 400);
     const r = await env.DB.prepare('DELETE FROM subs WHERE id=? AND token_hash=?').bind(b.id, await sha(b.token)).run();
-    return json(env, { ok: true, deleted: !!(r && r.meta && r.meta.changes) });
+    const gone = !!(r && r.meta && r.meta.changes);
+    if (gone) await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(b.id).run();
+    return json(env, { ok: true, deleted: gone });
   }
   const err = validate(b); if (err) return json(env, { error: err }, 400);
   const s = b.subscription, st = b.settings || {}, tz = st.tz || 'Africa/Cairo';
@@ -57,6 +76,7 @@ export async function handle(req, env, now = Date.now()) {
     const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,sahoor=?,iftar=?,ashr=?,done_m=?,done_e=?,fail=0 WHERE id=? AND token_hash=?')
       .bind(s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, b.id, await sha(b.token)).run();
     if (!(r && r.meta && r.meta.changes)) return json(env, { error: 'unknown subscription' }, 404);
+    await putCustom(env, b.id, st.custom || []);
     return json(env, { ok: true });
   }
   const dup = await env.DB.prepare('SELECT id FROM subs WHERE endpoint=?').bind(s.endpoint).first();
@@ -66,6 +86,7 @@ export async function handle(req, env, now = Date.now()) {
   const id = rnd(16), token = rnd(32);
   await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,sahoor,iftar,ashr,done_m,done_e,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .bind(id, await sha(token), s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, now, now).run();
+  await putCustom(env, id, st.custom || []);
   return json(env, { ok: true, id, token });
 }
 // The two daily reminders Hazem asked for: one at morning adhkar time, one at evening adhkar time.
@@ -77,9 +98,24 @@ const MAX_FAIL = 10, STALE_MS = 30 * 864e5;
 const MAX_PER_RUN = 2;
 export async function runCron(env, now = Date.now(), send = sendPush) {
   const { results } = await env.DB.prepare('SELECT * FROM subs').all();
+  const { results: crows } = await env.DB.prepare('SELECT * FROM custom').all();
+  const bySub = new Map();
+  for (const c of crows || []) { if (!bySub.has(c.sub_id)) bySub.set(c.sub_id, []); bySub.get(c.sub_id).push(c); }
   let sent = 0, attempts = 0;
   for (const r of results) {
-    if (r.fail >= MAX_FAIL || now - r.last_ok_ms > STALE_MS) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); continue; }
+    if (r.fail >= MAX_FAIL || now - r.last_ok_ms > STALE_MS) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); continue; }
+    // The dhikr the user wrote for this minute wins over the generic reminders.
+    const dc = dueCustom(bySub.get(r.id), now, r.tz);
+    if (dc) {
+      if (attempts >= MAX_PER_RUN) break;
+      attempts++;
+      let cst = 0;
+      try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: dc.item.body, tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day }, env); } catch { cst = 0; }
+      if (cst === 404 || cst === 410) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); }
+      else if (cst >= 200 && cst < 300) { sent++; await env.DB.prepare('UPDATE custom SET done_day=? WHERE sub_id=? AND idx=?').bind(dc.day, r.id, dc.item.idx).run(); await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
+      else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(now, r.id).run();
+      continue;
+    }
     // Rows created before morning/evening existed keep their two daily times from the legacy `fixed` list.
     let morning = r.morning, evening = r.evening;
     if (!morning && !evening) { try { const f = JSON.parse(r.fixed || '[]'); if (Array.isArray(f)) { morning = f[0] || null; evening = f[1] || null; } } catch { /* ignore */ } }

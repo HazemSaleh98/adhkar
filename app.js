@@ -176,7 +176,7 @@ function mineView(){var l=mineList();
   h+='<div class="mempty"><div class="ic">'+IC('beads',26)+'</div><b>لسه مفيش أذكار خاصة</b><p>اضغط «أضف ذكرًا»، اكتب الذكر وحدد العدد، وهيتحفظ على تليفونك ويفضل معاك.</p></div>';
  }else{
   h+='<div class="list">'+l.map(function(x){var c=mineC(x),f=x.n?Math.min(1,c/x.n):0,dn=c>=x.n;
-   return '<button class="mrow" data-mine-open="'+x.i+'"><div class="t"><b>'+esc(x.t)+'</b><span>'+an(c)+' من '+an(x.n)+(dn?' · تمّ':'')+'<i class="mbadge">'+(x.m==='d'?'ورد يومي':'مرة واحدة')+'</i></span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span>'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
+   return '<button class="mrow" data-mine-open="'+x.i+'"><div class="t"><b>'+esc(x.t)+'</b><span>'+an(c)+' من '+an(x.n)+(dn?' · تمّ':'')+'<i class="mbadge">'+(x.m==='d'?'ورد يومي'+(x.tm?' · '+fmtT(mins(x.tm)):''):'مرة واحدة')+'</i></span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span>'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
  }
  h+='<button class="madd" data-mine-add="1">'+IC('plus',18)+'أضف ذكرًا</button>';
  return h}
@@ -185,6 +185,7 @@ function mineAddView(){
  '<div class="mc" style="align-items:stretch">'+
  '<div class="mlbl">نص الذكر</div><textarea class="mta" id="mtxt" maxlength="600" placeholder="اكتب الذكر هنا…"></textarea>'+
  '<div class="mlbl">العدد اللي عايزه</div><input class="mnum" id="mnum" type="text" inputmode="numeric" autocomplete="off" value="١٠٠">'+
+'<div id="mtw"><div class="mlbl">معاد الإشعار كل يوم</div><input class="mnum" id="mtime" type="time" value="'+(mform.t||'08:00')+'"></div>'+
  '<div class="mlbl">يتكرر إمتى؟</div><div class="seg">'+[['d','كل يوم'],['o','مرة واحدة']].map(function(x){return '<button data-mm="'+x[0]+'" class="'+(mform.m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
  '<p class="note">«كل يوم» بيبدأ من الصفر كل يوم زي وردك اليومي. «مرة واحدة» بيفضل واقف عند آخر عدد وصلت له لحد ما تخلصه.</p>'+
  '<button class="madd" data-msave="1">'+IC('check',18)+'احفظ الذكر</button>'+
@@ -192,7 +193,7 @@ function mineAddView(){
 function mineCView(){var x=mineGet(view.id);
  if(!x)return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>أذكاري</h3><span style="width:42px"></span></div><div class="mc"><p class="note">الذكر ده مش موجود.</p></div></div>';
  var c=mineC(x),dn=c>=x.n,f=x.n?Math.min(1,c/x.n):0,fs=x.t.length>220?18:x.t.length>120?20:23;
- return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+(x.m==='d'?'ورد يومي':'مرة واحدة')+'</h3><span style="width:42px"></span></div>'+
+ return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+(x.m==='d'?'ورد يومي'+(x.tm?' · '+fmtT(mins(x.tm)):''):'مرة واحدة')+'</h3><span style="width:42px"></span></div>'+
  '<div class="mc" style="justify-content:center">'+
  '<div class="mctext" style="font-size:'+fs+'px">'+esc(x.t)+'</div>'+
  '<button class="mctr'+(dn?' dn':'')+'" data-mine-tap="1">'+ring(260,7,f,dn?'var(--acc2)':'var(--gold)','var(--line)')+'<span class="n"><b>'+(dn?IC('check',40):an(c))+'</b><small>من '+an(x.n)+'</small></span></button>'+
@@ -225,7 +226,8 @@ function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening');
  return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),interval:0,from:S.iv.from,to:S.iv.to,
   morning:S.m.on?hhmm(P.t.fajr+15):null,evening:S.e.on?hhmm(P.t.asr+15):null,
   sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?'20:00':null,
-  done:{m:mp.n>0&&mp.done>=mp.n,e:ep.n>0&&ep.done>=ep.n}}}
+  done:{m:mp.n>0&&mp.done>=mp.n,e:ep.n>0&&ep.done>=ep.n},
+  custom:mineList().filter(function(x){return x.m==='d'&&x.tm}).map(function(x){return {i:x.i,t:x.tm,b:x.t.slice(0,400)}})}}
 function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
  return '<div class="sec">إشعارات في الخلفية (تجريبي)</div><div class="list st"><button class="it" data-bgp="1"'+(av?'':' disabled')+'><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>'+(on?'إلغاء الاشتراك وحذف بياناتي':'فعّل الإشعارات في الخلفية')+'</b><span id="bgs">'+bgTxt()+'</span></div></button></div>'+
  '<p class="note">بتوصل الإشعارات والتطبيق مقفول. بتتطلب نت، وإضافة التطبيق للشاشة الرئيسية. السيرفر ما بيحفظش اسمك ولا رقمك، بس عنوان إشعارات تليفونك وإعدادات التذكير، وبيتحذفوا فورًا لما تلغي الاشتراك.</p>'}
@@ -297,7 +299,7 @@ function bind(){
  var ct=document.querySelector('[data-ctr]');if(ct)ct.onclick=function(e){e.stopPropagation();tap()};
  document.querySelectorAll('[data-mine]').forEach(function(b){b.onclick=function(){view={t:'mine'};render()}});
  document.querySelectorAll('[data-mine-add]').forEach(function(b){b.onclick=function(){mform={m:'d'};view={t:'mineadd'};render()}});
- document.querySelectorAll('[data-mm]').forEach(function(b){b.onclick=function(){mform.m=b.dataset.mm;document.querySelectorAll('[data-mm]').forEach(function(o){o.classList.toggle('on',o.dataset.mm===mform.m)})}});
+ document.querySelectorAll('[data-mm]').forEach(function(b){b.onclick=function(){mform.m=b.dataset.mm;document.querySelectorAll('[data-mm]').forEach(function(o){o.classList.toggle('on',o.dataset.mm===mform.m)});var w=document.querySelector('#mtw');if(w)w.style.display=mform.m==='d'?'':'none'}});
  document.querySelectorAll('[data-msave]').forEach(function(b){b.onclick=function(){
   var ta=document.querySelector('#mtxt'),ni=document.querySelector('#mnum');
   var raw=((ni&&ni.value)||'').replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x660)}).replace(/[^0-9]/g,'');
@@ -305,8 +307,11 @@ function bind(){
   if(!t){toast('اكتب نص الذكر الأول');return}
   if(!(n>0)){toast('اكتب عدد صحيح أكبر من صفر');return}
   if(n>100000)n=100000;
-  mineList().push({i:'m'+Date.now().toString(36),t:t.slice(0,600),n:n,m:mform.m,c:0,d:today()});
-  save();view={t:'mine'};render();toast('تم حفظ الذكر')}});
+  var ti=document.querySelector('#mtime'),tmv=(mform.m==='d'&&ti&&ti.value)?ti.value:'';
+  mineList().push({i:'m'+Date.now().toString(36),t:t.slice(0,600),n:n,m:mform.m,tm:tmv,c:0,d:today()});
+  save();view={t:'mine'};render();
+  try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}
+  toast(tmv?'تم الحفظ · هيوصلك إشعار '+fmtT(mins(tmv)):'تم حفظ الذكر')}});
  document.querySelectorAll('[data-mine-open]').forEach(function(b){b.onclick=function(){view={t:'minec',id:b.dataset.mineOpen};render()}});
  var mt=document.querySelector('[data-mine-tap]');if(mt)mt.onclick=function(){var x=mineGet(view.id);if(!x||mineDone(x))return;
   mineBump(x);recordCount(1);save();
@@ -317,7 +322,7 @@ function bind(){
   if(navigator.vibrate)navigator.vibrate(dn?[30,50,30]:8);
   if(dn){mt.classList.add('dn');pr.setAttribute('stroke','var(--acc2)');mt.querySelector('b').innerHTML=IC('check',40);toast('ما شاء الله، خلصت الذكر')}};
  document.querySelectorAll('[data-mine-reset]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;x.c=0;x.d=today();save();render()}});
- document.querySelectorAll('[data-mine-del]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;if(!confirm('تحذف الذكر ده؟'))return;S.mine=mineList().filter(function(y){return y.i!==x.i});save();view={t:'mine'};render()}});
+ document.querySelectorAll('[data-mine-del]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;if(!confirm('تحذف الذكر ده؟'))return;S.mine=mineList().filter(function(y){return y.i!==x.i});save();view={t:'mine'};render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}});
  document.querySelectorAll('[data-season]').forEach(function(b){b.onclick=function(){view={t:'season'};render()}});
  document.querySelectorAll('[data-smonth]').forEach(function(b){b.onclick=function(){S.sm=+b.dataset.smonth;save();render()}});
  document.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){rsToggle(b.dataset.sw)}});

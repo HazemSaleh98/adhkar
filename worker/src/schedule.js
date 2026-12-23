@@ -23,3 +23,12 @@ export function isDue(s, nowMs) {
   }
   return { due: false };
 }
+
+// Custom reminders the user wrote: one item per id, each with its own local time.
+// items: [{idx, t:'HH:MM', body, done_day:'YYYY-MM-DD'|''}]
+export function dueCustom(items, nowMs, tz) {
+  if (!items || !items.length) return null;
+  const { day, min } = localParts(nowMs, tz || 'Africa/Cairo');
+  for (const it of items) if (it && it.t && toMin(it.t) === min && it.done_day !== day) return { item: it, day };
+  return null;
+}
