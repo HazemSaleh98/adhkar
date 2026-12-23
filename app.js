@@ -155,7 +155,7 @@ function home(){
  var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
  var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
  var gt=greet(),wn=/^أذكار/.test(c.n)?c.n:'أذكار '+c.n;
- var h='<div class="hbn"><button class="hbn-gear" data-go="set" aria-label="الإعدادات">'+IC('cog',18)+'</button><div class="hbn-name">حصن المسلم</div><div class="hbn-greet">'+esc(gt)+'</div><div class="hbn-date">'+IC('moon',12)+'<span class="hij">'+hij+'</span></div></div>';
+ var h='<div class="hbn"><button class="hbn-gear" data-go="set" aria-label="الإعدادات">'+IC('cog',18)+'</button><div class="hbn-name">حصن المسلم</div><div class="hbn-date">'+IC('moon',12)+'<span class="hij">'+hij+'</span></div></div>';
  h+='<div class="hwd"><div class="hwd-k">وردك الآن</div><div class="hwd-row"><h2 class="hwd-n">'+esc(wn)+'</h2><button class="hwd-go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+'</button></div><div class="hwd-sub">'+esc(c.d)+'</div><div class="hwd-br"><div class="hwd-bar"><i style="width:'+Math.round(f*100)+'%"></i></div><span class="hwd-c">'+an(p.done)+' / '+an(p.n)+'</span></div></div>';
  h+=pill();
  var days=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'],wk='';
@@ -263,7 +263,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٤٦ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٤٧ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
