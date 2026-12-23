@@ -11,6 +11,13 @@ function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&l
 var AR='٠١٢٣٤٥٦٧٨٩';function an(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
 function p2(n){return (n<10?'0':'')+n}
 var view={t:'home'};
+/* Back navigation: every screen change pushes a history entry so the in-app back button, the
+   browser back button and the iOS edge swipe all return to the previous screen. */
+var histN=0,popIn=false,lastKey='';
+function vkey(v){return v.t+(v.id?'|'+v.id:'')}
+function syncHist(){if(popIn)return;var k=vkey(view);if(k===lastKey)return;lastKey=k;try{history.pushState({v:JSON.stringify(view)},'');histN++}catch(e){}}
+function back(){if(histN>0)history.back();else{view={t:'home'};render()}}
+window.addEventListener('popstate',function(e){popIn=true;var st=e.state&&e.state.v;try{view=st?JSON.parse(st):{t:'home'}}catch(x){view={t:'home'}}lastKey=vkey(view);histN=Math.max(0,histN-1);render();popIn=false});
 function dayP(){if(!S.prog[today()])S.prog={},S.prog[today()]={};return S.prog[today()]}
 function cnt(cat,id){return (dayP()[cat+'|'+id])||0}
 function list(c){var l=c==='fav'?DH.filter(function(d){return S.fav[d.id]}):DH.filter(function(d){return d.c.indexOf(c)>=0});
@@ -63,7 +70,7 @@ var SD={
  7:{n:'رجب',lbl:'رجب · شهر الزرع',
     msg:'رجب شهر الزرع: ازرع فيه استغفارًا وصدقًا، تحصد في رمضان قربًا.',
     wird:[['ist','استغفار','١٠٠ مرة · ورد رجب','١٠٠','beads'],['qur','قرآن','صفحتان يوميًا','٢','book'],['sawm','صيام','الاثنين والخميس','اليوم','sun'],['sdq','صدقة','ولو بدرهم','يومي','coin'],['qiy','قيام','ركعتان قبل النوم','١٠','moon']],
-    rows:[['أذكار الاستغفار','٣ أذكار','rj_ghufran','beads'],['دعاء رؤية الهلال','بداية الشهر','rj_hilal','moon'],['أذكار الثبات','تسابيح قصيرة','tasbih','beads'],['ختمة قصيرة','وردك القرآني','quran','book']]},
+    rows:[['أذكار الاستغفار','ورد رجب','rj_ghufran','beads'],['دعاء رؤية الهلال','بداية الشهر','rj_hilal','moon'],['أذكار الثبات','تسابيح قصيرة','tasbih','beads'],['ختمة قصيرة','وردك القرآني','quran','book']]},
  8:{n:'شعبان',lbl:'شعبان · شهر الصيام والقرآن',
     msg:'شعبان يهيّئ القلب لرمضان: أكثر من الصيام والقرآن، فقد كان النبي ﷺ يكثر صيامه.',
     wird:[['sawm','صيام','الإثنين والخميس + البيض','اليوم','sun'],['qur','قرآن','٥ صفحات يوميًا','٥','book'],['ist','استغفار','١٠٠ مرة','١٠٠','beads'],['sdq','صدقة','يومية','يومي','coin'],['qiy','قيام','تهجّد خفيف','ليلة','moon']],
@@ -102,10 +109,10 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
  var wrows=d.wird.map(function(w){var on=!!r.done[w[0]];
   return '<div class="wrow" data-sw="'+w[0]+'"><span class="sdot'+(on?' done':'')+'">'+(on?IC('check',14):'')+'</span>'+
    '<span class="wn">'+w[1]+'<small>'+w[2]+'</small></span><span class="wg">'+w[3]+'</span></div>'}).join('');
- var rows=d.rows.map(function(x){return '<button class="it" data-read="'+x[2]+'"><span class="ib">'+(x[2]==='quran'||x[2]==='tasbih'?IC(x[3],22):IC(x[3],22))+'</span>'+
-  '<span class="t"><b>'+x[0]+'</b><span>'+x[1]+'</span></span><span class="e">'+IC('chev',16)+'</span></button>'}).join('');
+ var rows=d.rows.map(function(x){var nn=list(x[2]).length;return '<button class="it" data-read="'+x[2]+'"><span class="ib">'+IC(x[3],22)+'</span>'+
+  '<span class="t"><b>'+x[0]+'</b><span>'+x[1]+' · '+an(nn)+'</span></span><span class="e">'+IC('chev',16)+'</span></button>'}).join('');
  var hh='<div class="scr rd season '+TH[m]+'"><div class="sorn"></div>'+
-  '<div class="rtop"><button class="cb" data-home="1">'+IC('next',20)+'</button><h3>استعداد رمضان</h3><span style="width:42px"></span></div>'+
+  '<div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>استعداد رمضان</h3><span style="width:42px"></span></div>'+
   '<div class="sbody">'+
    '<div class="shero"><div class="smotif"></div><div class="slbl">'+d.lbl+'</div>'+
     '<div class="sbig"><div class="snum">'+(m===9?an(daysLeft()):an(daysTo(9)))+'</div><div class="sunit">'+(m===9?'يومًا باقية من رمضان':'يومًا على رمضان')+'</div></div>'+
@@ -129,7 +136,7 @@ function render(){
  document.body.className=S.dark?'dark':'';document.documentElement.style.setProperty('--fs',S.fs+'px');
  var h;
  if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView};h='<div class="scr"><div class="main">'+V[view.t]()+'</div>'+tabs()+'</div>'}
- $('#app').innerHTML=h;bind();cd()}
+ syncHist();$('#app').innerHTML=h;bind();cd()}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
 function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
  var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}),gr=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
@@ -164,10 +171,10 @@ function statView(){var st=streaks(),days=['ح','ن','ث','ر','خ','ج','س'],b
  h+='<div class="sec">اليوم</div><div class="list">'+[['sunrise','أذكار الصباح',mp.done,mp.n],['sunset','أذكار المساء',ep.done,ep.n],['moon','الاستغفار',I.n,I.g],['mosque','الصلاة على النبي ﷺ',Sa.n,Sa.g]].map(function(x){var f=x[3]?x[2]/x[3]:0;return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[0],22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+an(x[2])+' / '+an(x[3])+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></div>'}).join('')+'</div>';return h}
 function sizeFor(t){var n=t.length,b=S.fs;return n>420?Math.min(b,21):n>260?Math.min(b,24):n>150?Math.min(b,27):b}
 function readView(){var l=list(view.id),c=catById(view.id);
- if(view.i>=l.length){return '<div class="scr rd"><div class="rtop"><button class="cb" data-home="1">'+IC('next',20)+'</button><h3>'+c.n+'</h3><span style="width:42px"></span></div><div class="fin"><div class="ck"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8 10 17.5 19 7"/></svg></div><h2>تقبّل الله منك</h2><p>أتممت '+c.n+'</p><div class="row" style="display:flex;gap:10px;justify-content:center"><button class="btn o" data-again="1">من البداية</button><button class="btn" data-home="1">الرئيسية</button></div></div></div>'}
+ if(view.i>=l.length){return '<div class="scr rd"><div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+c.n+'</h3><span style="width:42px"></span></div><div class="fin"><div class="ck"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8 10 17.5 19 7"/></svg></div><h2>تقبّل الله منك</h2><p>أتممت '+c.n+'</p><div class="row" style="display:flex;gap:10px;justify-content:center"><button class="btn o" data-again="1">من البداية</button><button class="btn" data-home="1">الرئيسية</button></div></div></div>'}
  var d=l[view.i],n=cnt(view.id,d.id),done=n>=d.k,f=n/d.k;
  var segs=l.map(function(x,j){var dn=cnt(view.id,x.id)>=x.k;return '<i class="'+(dn?'d':j===view.i?'c':'')+'"></i>'}).join('');
- return '<div class="scr rd"><div class="rtop"><button class="cb" data-home="1">'+IC('next',20)+'</button><h3>'+c.n+' · '+an(view.i+1)+'/'+an(l.length)+'</h3><button class="cb" data-share="'+d.id+'">'+IC('share',19)+'</button><button class="cb'+(S.fav[d.id]?' on':'')+'" data-fav="'+d.id+'">'+IC('heart',20)+'</button></div><div class="segs">'+segs+'</div>'+
+ return '<div class="scr rd"><div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+c.n+' · '+an(view.i+1)+'/'+an(l.length)+'</h3><button class="cb" data-share="'+d.id+'">'+IC('share',19)+'</button><button class="cb'+(S.fav[d.id]?' on':'')+'" data-fav="'+d.id+'">'+IC('heart',20)+'</button></div><div class="segs">'+segs+'</div>'+
  '<div class="rbody" data-tapzone="1"><div class="pcard" data-d="'+d.id+'"><div class="tx" style="font-size:'+sizeFor(d.t)+'px">'+esc(d.t)+'</div>'+(d.s?'<div class="src">'+esc(d.s)+'</div>':'')+(d.h?'<div class="fd">'+esc(d.h)+'</div>':'')+'</div></div>'+
  '<div class="dock"><button class="cb nv" data-nav="-1" '+(view.i<=0?'disabled':'')+'>'+IC('next',22)+'</button><button class="ctr'+(done?' dn':'')+'" data-ctr="1">'+ring(132,6,f,'var(--acc2)','var(--line)')+'<span class="n"><b>'+(done?IC('check',34):an(n))+'</b><small>'+(d.k>1?'من '+an(d.k):'مرة')+'</small></span></button><button class="cb nv" data-nav="1" '+(view.i>=l.length?'disabled':'')+'>'+IC('chev',22)+'</button></div></div>'}
 function row(ic,t,ctl){return '<label><span class="l"><span class="ib">'+IC(ic,18)+'</span>'+t+'</span>'+ctl+'</label>'}
@@ -195,7 +202,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٦ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٧ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -241,6 +248,7 @@ function bind(){
  document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){view={t:b.dataset.t};render()}});
  document.querySelectorAll('[data-read]').forEach(function(b){b.onclick=function(){var c=b.dataset.read,l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
  document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){view={t:'home'};render()}});
+ document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){back()}});
  var gp=document.querySelector('[data-gopray]');if(gp)gp.onclick=function(){view={t:'pray'};render()};
  var ag=document.querySelector('[data-again]');if(ag)ag.onclick=function(){var p=dayP();Object.keys(p).forEach(function(k){if(k.indexOf(view.id+'|')===0)delete p[k]});save();view.i=0;render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}};
  document.querySelectorAll('[data-nav]').forEach(function(b){b.onclick=function(){view.i=Math.max(0,view.i+ +b.dataset.nav);render()}});
