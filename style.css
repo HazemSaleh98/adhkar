@@ -440,3 +440,9 @@ html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 .hdy-div{margin:9px 0 6px}
 .scard{padding:11px 14px}
 .occ{padding:6px 10px;margin-bottom:6px}
+/* ===== v61: wordmark 58px, banner rebalanced ===== */
+.hbn{padding:14px 16px 13px}
+.hbn-name{font-size:58px;line-height:1.14;margin:3px 0 0}
+.hbn-date{margin:9px 0 0}
+/* ===== v61b: wordmark exactly 60px ===== */
+.hbn-name{font-size:60px;line-height:1.14}
