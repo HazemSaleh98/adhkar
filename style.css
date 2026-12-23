@@ -93,10 +93,7 @@ input[type=text]{font-family:inherit;font-size:16px;color:var(--ink);background:
 #bn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:536px;margin:0 auto;z-index:80;background:var(--ink);color:var(--bg);border-radius:20px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}#bn.on{transform:none}#bn b{font-size:14px;font-weight:600;opacity:.8}#bn span{font-family:Amiri,serif;font-size:21px;line-height:1.8}
 
 .hrow{display:flex;align-items:center;gap:10px;margin:4px 0 0}
-.greet{flex:1;min-width:0;font-weight:400;line-height:1.22;letter-spacing:0;margin:0;text-align:right}
-.g-amiri{font-family:'Amiri',serif;font-size:44px}
-.g-rakkas{font-family:'Rakkas',serif;font-size:44px}
-.g-sch{font-family:'Scheherazade New',serif;font-size:40px;font-weight:700}
+.greet{flex:1;min-width:0;font-family:'Rakkas',serif;font-weight:400;font-size:44px;line-height:1.22;letter-spacing:0;margin:0;text-align:right}
 .greet-sm{font-size:34px !important;line-height:1.2}
 .hdate{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:linear-gradient(180deg,#f2e0b0,#d3ac63);color:#3b1f14;font-family:'Amiri',serif;box-shadow:0 3px 10px rgba(180,138,58,.35);white-space:nowrap}
 .hdate .hij{color:#3b1f14;font-size:13.5px;font-weight:700}
