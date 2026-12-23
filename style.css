@@ -410,3 +410,12 @@ body.dark .hdy-rg .tk{stroke:rgba(255,255,255,.2)}
 .cdb b{font-size:20px}
 /* ===== v57e: one more step of card separation in dark ===== */
 body.dark{--card:#1a312b}
+/* ===== v58: connected Arabic on iOS, opaque tab bar, no tracking ===== */
+.hbn-name{font-family:"Amiri",serif;font-weight:700;font-size:34px;line-height:1.4;letter-spacing:0;text-rendering:optimizeLegibility;font-feature-settings:"liga" 1,"calt" 1}
+.hbn-greet,.sec,.hwd-k,.hdy-d small,.occ-w,.occ-t,.hbn-date,.hbn-date .hij{letter-spacing:0}
+.tabs{background-color:var(--card)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
+/* ===== v58b: no scrollbars, no rubber-band page feel ===== */
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+*{scrollbar-width:none;-ms-overflow-style:none}
+html,body{overscroll-behavior:none;overscroll-behavior-y:none}
+.main,.rbody,.mc,.segs,.it,.list{overscroll-behavior:contain;overscroll-behavior-y:contain}
