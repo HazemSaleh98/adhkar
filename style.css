@@ -419,3 +419,5 @@ body.dark{--card:#1a312b}
 *{scrollbar-width:none;-ms-overflow-style:none}
 html,body{overscroll-behavior:none;overscroll-behavior-y:none}
 .main,.rbody,.mc,.segs,.it,.list{overscroll-behavior:contain;overscroll-behavior-y:contain}
+/* ===== v59: the wordmark back in Rakkas, served locally with a blocking load ===== */
+.hbn-name{font-family:"Rakkas","Amiri",serif;font-weight:400;font-synthesis:none;font-size:38px;line-height:1.34;letter-spacing:0;text-rendering:optimizeLegibility}
