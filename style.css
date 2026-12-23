@@ -326,3 +326,87 @@ body.dark .hdy-d i{background:rgba(255,255,255,.15)}
 .hwd-go{padding:7px 17px;font-size:13px}
 .hdy-l{color:#4f5c56;font-weight:500}
 body.dark .hdy-l{color:#aabfb6}
+/* ===== v57: review pass - contrast, one number, status row, thin occasions ===== */
+:root{--gold:#8a6420;--mut:#5f6b64}
+body.dark{--card:#172c27;--mut:#9db3a9}
+.main{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
+.hbn,.hwd,.hdy,.pill,.scard{margin-bottom:16px}
+.hbn:after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:linear-gradient(270deg,rgba(242,217,159,0),rgba(242,217,159,.5),rgba(242,217,159,0))}
+/* wird: one number, from the progress source, on the bar */
+.hwd{padding:12px 16px 13px}
+.hwd-k{font-size:12px;font-weight:600;color:var(--gold);letter-spacing:.2px}
+.hwd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 0}
+.hwd-n{font-size:22px;font-weight:600;line-height:1.45;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hwd-sub{font-size:12.5px;color:var(--mut);line-height:1.7}
+.hwd-br{display:flex;align-items:center;gap:10px;margin-top:12px}
+.hwd-bar{flex:1;height:7px;border-radius:99px;background:rgba(22,48,42,.15);overflow:hidden;margin:0}
+.hwd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(270deg,#2a7a66,#17594a)}
+body.dark .hwd-bar{background:rgba(255,255,255,.16)}
+body.dark .hwd-bar i{background:linear-gradient(270deg,#46b394,#2f8f77)}
+.hwd-c{flex:none;font-size:13px;font-weight:600;color:var(--ink);opacity:.75;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* prayer row: the countdown reads as a number, not a disabled button */
+.pill{padding:12px 14px;gap:12px}
+.cdb{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:56px;background:none;padding:0}
+.cdb b{font-size:19px;font-weight:600;color:var(--ink);line-height:1.25;font-variant-numeric:tabular-nums}
+.cdb small{font-size:10.5px;color:var(--mut);line-height:1.2;white-space:nowrap}
+/* today's adhkar: a status row */
+.hdy{padding:14px 15px 13px}
+.hdy-h{margin:0 0 12px;font-size:16.5px;font-weight:600}
+.hdy-b{display:flex;justify-content:space-between;gap:6px}
+.hdy-ic{position:relative;width:54px;height:54px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--acc)}
+.hdy-rg{position:absolute;inset:0;width:54px;height:54px;transform:rotate(-90deg)}
+.hdy-rg circle{fill:none;stroke-width:2.6}
+.hdy-rg .tk{stroke:rgba(22,48,42,.13)}
+.hdy-rg .pv{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:157.1;transition:stroke-dashoffset .45s}
+body.dark .hdy-rg .tk{stroke:rgba(255,255,255,.14)}
+.hdy-ok{position:absolute;top:-1px;left:-1px;width:19px;height:19px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 1px 5px rgba(22,48,42,.28)}
+body.dark .hdy-ok{color:#08211b}
+.hdy-bt small{font-size:11.5px;color:var(--ink);opacity:.9;font-weight:500}
+.hdy-div{margin:13px 0 10px}
+/* section labels: a thin gold rule, and the label sits close to what it names */
+.sec{display:flex;align-items:center;gap:9px;margin:16px 4px 9px}
+.sec:after{content:"";flex:1;height:1px;background:linear-gradient(270deg,rgba(138,100,32,.35),rgba(138,100,32,0))}
+body.dark .sec:after{background:linear-gradient(270deg,rgba(216,180,104,.3),rgba(216,180,104,0))}
+/* occasions: one slim line each, not a card */
+.occ{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:9px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+.occ-i{width:26px;height:26px;border-radius:9px;background:var(--tint);color:var(--acc);display:grid;place-items:center;flex:none}
+.occ-t{flex:1;min-width:0;font-size:12.5px;line-height:1.65;color:var(--ink)}
+.occ-w{flex:none;font-size:11px;font-weight:600;color:var(--gold)}
+/* ===== v57b: height budget so the occasions line clears the bar at 390x844 ===== */
+.hbn{padding:10px 14px 11px}
+.hbn-name{font-size:36px}
+.hbn-greet{font-size:12px}
+.hbn-date{margin-top:7px;padding:3px 11px}
+.hbn-gear{top:9px;left:11px;width:32px;height:32px}
+.hwd{padding:11px 14px 11px}
+.hwd-br{margin-top:10px}
+.hwd-sub{line-height:1.6}
+.pill{padding:10px 13px}
+.pill .ib{width:40px;height:40px;border-radius:13px}
+.hdy{padding:12px 14px 11px}
+.hdy-h{margin-bottom:10px}
+.hdy-ic,.hdy-rg{width:48px;height:48px}
+.hdy-bt small{font-size:11px}
+.hdy-div{margin:11px 0 8px}
+.hdy-d i{width:20px;height:20px}
+/* ===== v57c: fold budget + slim occasion lines + countdown alignment ===== */
+.main{padding-top:calc(env(safe-area-inset-top) + 16px)}
+.hbn{padding:9px 14px 10px}
+.pill{padding:9px 13px}
+.hdy{padding:11px 14px 10px}
+.hdy-div{margin:10px 0 7px}
+.cdb{width:64px;min-width:64px;align-items:center;justify-content:center}
+.cdb b{direction:ltr;unicode-bidi:isolate}
+.cdb small{font-size:10px}
+.occ{padding:7px 10px;gap:8px;border-radius:13px;margin-bottom:7px;align-items:flex-start}
+.occ-i{width:24px;height:24px;border-radius:8px;margin-top:1px}
+.occ-t{font-size:12px;line-height:1.55;color:var(--ink)}
+.occ-w{color:var(--gold);font-weight:600;font-size:11.5px}
+/* ===== v57d: track contrast + countdown size ===== */
+.hwd-bar{background:rgba(22,48,42,.22)}
+body.dark .hwd-bar{background:rgba(255,255,255,.22)}
+.hdy-rg .tk{stroke:rgba(22,48,42,.2)}
+body.dark .hdy-rg .tk{stroke:rgba(255,255,255,.2)}
+.cdb b{font-size:20px}
+/* ===== v57e: one more step of card separation in dark ===== */
+body.dark{--card:#1a312b}

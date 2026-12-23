@@ -1,4 +1,4 @@
-var C='adhkar-v43';
+var C='adhkar-v44';
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(['./','index.html','fonts.css?v=34','style.css?v=34','data.js?v=34','prayer.js?v=34','icons.js?v=34','push.js?v=34','app.js?v=34','manifest.webmanifest','icons/icon-192.png','icons/icon-180.png','fonts/Amiri-400-arabic.woff','fonts/Amiri-700-arabic.woff','fonts/IBMPlexSansArabic-400-arabic.woff','fonts/IBMPlexSansArabic-500-arabic.woff','fonts/IBMPlexSansArabic-600-arabic.woff','fonts/Rakkas-400-arabic.woff2'].map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(r){if(!r.ok)throw 0;return c.put(u,r)})}))}));self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('adhkar-v')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;

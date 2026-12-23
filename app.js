@@ -35,6 +35,7 @@ function ptimes(y,m,d){var c=city(),k=c[0]+y+'-'+m+'-'+d;return pcache[k]||(pcac
 function ptoday(){var c=city(),n=PT.nowIn(c[4]),r=ptimes(n.y,n.m,n.d);return {t:r.t,now:n.min,method:r.method,n:n}}
 function fmtT(min){var h=Math.floor(min/60)%24,m=Math.round(min)%60,h12=h%12||12;return an(h12)+':'+an(p2(m))+' '+(h<12?'ص':'م')}
 function fmtLeft(min){min=Math.max(0,Math.ceil(min));var h=Math.floor(min/60),m=min%60;return h?an(h)+' س '+an(m)+' د':an(m)+' دقيقة'}
+function cdHTML(min){min=Math.max(0,Math.ceil(min));var h=Math.floor(min/60),m=min%60;return h?'<b>'+an(h)+':'+an(p2(m))+'</b><small>ساعة/دقيقة</small>':'<b>'+an(m)+'</b><small>دقيقة</small>'}
 function nextPrayer(){var P=ptoday(),i;for(i=0;i<PN.length;i++){if(PN[i][0]==='sunrise')continue;if(P.t[PN[i][0]]>P.now)return {k:PN[i][0],n:PN[i][1],at:P.t[PN[i][0]],left:P.t[PN[i][0]]-P.now}}
  var dt=new Date(P.n.y,P.n.m-1,P.n.d+1),r=ptimes(dt.getFullYear(),dt.getMonth()+1,dt.getDate());return {k:'fajr',n:'الفجر',at:r.t.fajr,left:1440-P.now+r.t.fajr}}
 function lastPrayer(){var P=ptoday(),best=null;['fajr','dhuhr','asr','maghrib','isha'].forEach(function(k){if(P.t[k]<=P.now)best={k:k,n:PN.filter(function(x){return x[0]===k})[0][1],ago:P.now-P.t[k]}});return best}
@@ -149,21 +150,21 @@ function render(){
  syncHist();$('#app').innerHTML=h;bind();cd();
  if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
   if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}}
-function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
+function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="cdb" data-cd2="1">'+cdHTML(n.left)+'</div></div>'}
 function home(){
  var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
  var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
- var gt=greet();
- var h='<div class="hbn"><div class="hbn-p"></div><button class="hbn-gear" data-go="set" aria-label="الإعدادات">'+IC('cog',18)+'</button><div class="hbn-name">حصن المسلم</div><div class="hbn-greet">'+esc(gt)+'</div><div class="hbn-date">'+IC('moon',12)+'<span class="hij">'+hij+'</span></div></div>';
- h+='<div class="hwd"><div class="hwd-k">وردك الآن</div><div class="hwd-row"><h2 class="hwd-n">'+c.n+'</h2><span class="hwd-meta">'+esc(c.d)+' · '+an(p.n)+' ذكر</span><button class="hwd-go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+'</button></div><div class="hwd-br"><div class="hwd-bar"><i style="width:'+Math.round(f*100)+'%"></i></div><span class="hwd-c">'+an(p.done)+' من '+an(p.n)+'</span></div></div>';
+ var gt=greet(),wn=/^أذكار/.test(c.n)?c.n:'أذكار '+c.n;
+ var h='<div class="hbn"><button class="hbn-gear" data-go="set" aria-label="الإعدادات">'+IC('cog',18)+'</button><div class="hbn-name">حصن المسلم</div><div class="hbn-greet">'+esc(gt)+'</div><div class="hbn-date">'+IC('moon',12)+'<span class="hij">'+hij+'</span></div></div>';
+ h+='<div class="hwd"><div class="hwd-k">وردك الآن</div><div class="hwd-row"><h2 class="hwd-n">'+esc(wn)+'</h2><button class="hwd-go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+'</button></div><div class="hwd-sub">'+esc(c.d)+'</div><div class="hwd-br"><div class="hwd-bar"><i style="width:'+Math.round(f*100)+'%"></i></div><span class="hwd-c">'+an(p.done)+' / '+an(p.n)+'</span></div></div>';
  h+=pill();
  var days=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'],wk='';
  for(var i=6;i>=0;i--){var d=new Date();d.setDate(now.getDate()-i);var rec=S.hist[dkey(d)]||{};wk+='<div class="hdy-d'+(i===0?' td':'')+'"><i class="'+(rec.d?'on':'')+'"></i><small>'+(i===0?'اليوم':days[d.getDay()])+'</small></div>'}
- var dc=[['morning','sun','الصباح'],['evening','sunset','المساء'],['sleep','moon','النوم'],['wake','bell','الاستيقاظ']].map(function(x){return '<button class="hdy-bt" data-read="'+x[0]+'"><span class="hdy-ic">'+IC(x[1],22)+'</span><small>'+x[2]+'</small></button>'}).join('');
+ var dc=[['morning','sun','الصباح'],['evening','sunset','المساء'],['sleep','bed','النوم'],['wake','sunrise','الاستيقاظ']].map(function(x){var q=catProg(x[0]),dn=q.n&&q.done>=q.n,pf=q.n?q.done/q.n:0;return '<button class="hdy-bt" data-read="'+x[0]+'"><span class="hdy-ic'+(dn?' dn':'')+'"><svg class="hdy-rg" viewBox="0 0 54 54"><circle class="tk" cx="27" cy="27" r="25"/><circle class="pv" cx="27" cy="27" r="25" style="stroke-dashoffset:'+(157.1*(1-pf)).toFixed(1)+'"/></svg>'+IC(x[1],21)+(dn?'<i class="hdy-ok">'+IC('check',11)+'</i>':'')+'</span><small>'+x[2]+'</small></button>'}).join('');
  h+='<div class="hdy"><div class="hdy-h">أذكار اليوم</div><div class="hdy-b">'+dc+'</div><div class="hdy-div"></div><div class="hdy-l">آخر ٧ أيام</div><div class="hdy-w">'+wk+'</div></div>';
  h+=seasonCard();
- var oc=occ(now).map(function(x){return ['اليوم',x]}).concat(occ(tm).map(function(x){return ['بكرة',x]})).slice(0,3);
- if(oc.length)h+='<div class="sec">مناسبات</div><div class="list">'+oc.map(function(x){return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[1][0],22)+'</div><div class="t"><b style="font-size:14.5px;line-height:1.7;font-weight:500">'+x[1][1]+'</b><span>'+x[0]+'</span></div></div>'}).join('')+'</div>';
+ var oc=occ(now).map(function(x){return ['اليوم',x]}).concat(occ(tm).map(function(x){return ['بكرة',x]})).slice(0,2);
+ if(oc.length)h+='<div class="sec">مناسبات</div>'+oc.map(function(x){return '<div class="occ"><span class="occ-i">'+IC(x[1][0],14)+'</span><div class="occ-t"><span class="occ-w">'+x[0]+'</span> · '+x[1][1]+'</div></div>'}).join('');
  h+='<div class="sec">الأذكار</div><div class="list">'+(Object.keys(S.fav).length?'<button class="it" data-read="fav"><div class="ib">'+IC('heart',24)+'</div><div class="t"><b>المفضلة</b><span>'+an(Object.keys(S.fav).length)+' ذكر محفوظ</span></div></button>':'')+mineRow()+CATS.filter(function(c){return !c.hid}).map(function(c){var p=catProg(c.id),f=p.n?p.done/p.n:0;return '<button class="it" data-read="'+c.id+'"><div class="ib">'+IC(CATIC[c.id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.n)+'</span></div><div class="e">'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
  h+='<div class="sec">ذكر الساعة</div><div class="quote"><div class="orn">'+IC('beads',14)+'</div><div class="tx">'+esc(r.t)+'</div><small>'+esc(r.s||'')+'</small></div>';return h}
 function prayView(){var P=ptoday(),n=nextPrayer(),c=city(),now=new Date();
@@ -262,13 +263,13 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٤٣ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٤٤ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
  return h+' التذكير بيشتغل والتطبيق مفتوح وعلى الشاشة بس، لأن آيفون بيوقف الصفحات المقفولة أو في الخلفية. شغّل "إبقاء الشاشة مفتوحة" لو هتسيبه شغال.'}
 function permTxt(){if(!('Notification' in window))return 'غير متاحة هنا، أضف التطبيق للشاشة الرئيسية';return {granted:'مفعّلة',denied:'مرفوضة، فعّلها من إعدادات الآيفون',default:'لسه ماتفعّلتش'}[Notification.permission]}
-function cd(){var e=document.querySelectorAll('[data-cd]');if(!e.length)return;var n=nextPrayer();e.forEach(function(x){x.textContent=fmtLeft(n.left)})}
+function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
 function advance(){view.i++;render()}
 /* ---- share card ---- */

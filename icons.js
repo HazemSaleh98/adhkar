@@ -1,4 +1,4 @@
-var IC=(function(){var P={
+var IC=(function(){var P={bed:'<path d="M2.5 4.5v15M2.5 8.5h17a2 2 0 0 1 2 2v9M2.5 17.5h19M6.5 8.5v9"/>',
 door:'<path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8A1.5 1.5 0 0 1 16 4.5V21M3 21h18M12.5 12v2.5"/>',
 drop:'<path d="M12 3.5s6 6.4 6 10a6 6 0 0 1-12 0c0-3.6 6-10 6-10z"/>',
 plate:'<path d="M4 10.5h16M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M9 20.5h6"/>',
