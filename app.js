@@ -114,7 +114,7 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
  var hh='<div class="scr rd season '+TH[m]+'"><div class="sorn"></div>'+
   '<div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>استعداد رمضان</h3><span style="width:42px"></span></div>'+
   '<div class="sbody">'+
-   '<div class="shero"><div class="smotif"></div><div class="slbl">'+d.lbl+'</div>'+
+   '<div class="shero"><div class="smotif"></div><div class="sname">'+d.n+'</div><div class="stag">'+d.lbl.split('·')[1].trim()+'</div>'+
     '<div class="sbig"><div class="snum">'+(m===9?an(daysLeft()):an(daysTo(9)))+'</div><div class="sunit">'+(m===9?'يومًا باقية من رمضان':'يومًا على رمضان')+'</div></div>'+
     '<div class="ssub">'+an(h.d)+' '+SD[m].n+' '+an(h.y)+' هـ · '+(m===9?'الشهر الكريم':'باقي '+an(daysLeft())+' يومًا في '+d.n)+'</div>'+
     '<div class="strack">'+track+'</div></div>'+
@@ -202,7 +202,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٧ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٢٨ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
