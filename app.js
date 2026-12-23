@@ -143,7 +143,7 @@ function tabs(){var T=[['home','home','الرئيسية'],['pray','mosque','ال
 function render(){
  document.body.className=S.dark?'dark':'';document.documentElement.style.setProperty('--fs',S.fs+'px');
  var h;
- if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView};h='<div class="scr"><div class="main">'+V[view.t]()+'</div>'+tabs()+'</div>'}
+ if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView};h='<div class="scr"><div class="main"'+(view.t==='tas'?' data-tapall="tas"':'')+'>'+V[view.t]()+'</div>'+tabs()+'</div>'}
  syncHist();$('#app').innerHTML=h;bind();cd()}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
 function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
@@ -163,7 +163,7 @@ function prayView(){var P=ptoday(),n=nextPrayer(),c=city(),now=new Date();
  h+='<div class="list st"><label><span class="l"><span class="ib">'+IC('pin',18)+'</span>المدينة</span><select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>';
  h+='<p class="note">طريقة الحساب: '+P.method+'. الحساب فلكي يعمل بدون إنترنت (خوارزمية praytimes.org). قد يختلف عن التقويم المحلي بدقيقة أو دقيقتين، فاعتمد على تقويم بلدك للاحتياط.</p>';return h}
 function tasView(){var m=S.tm,seg='<div class="seg">'+[['free','حرة'],['ist','استغفار'],['sal','صلاة على النبي']].map(function(x){return '<button data-tm="'+x[0]+'" class="'+(m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
- var h='<h1 class="h1">المسبحة</h1><p class="sub">اضغط على الدايرة للعدّ</p><div class="tw">'+seg;
+ var h='<h1 class="h1">المسبحة</h1><p class="sub">اضغط في أي حتة في الشاشة للعدّ</p><div class="tw">'+seg;
  if(m==='free'){var t=S.tt==null?33:S.tt,n=t?S.tas%t:S.tas,lap=t?Math.floor(S.tas/t):0,f=t?n/t:0;
   h+='<button class="big" data-tas="1">'+ring(260,7,f,'var(--gold)','var(--line)')+'<span class="n"><b>'+an(n)+'</b><small>'+(t?'من '+an(t):'')+'</small></span></button><div class="seg sm">'+[33,99,100,0].map(function(x){return '<button data-tt="'+x+'" class="'+(t===x?'on':'')+'">'+(x?an(x):'حر')+'</button>'}).join('')+'</div><div class="tot">الإجمالي '+an(S.tas)+(lap?' · '+an(lap)+' دورة':'')+'</div><button class="btn o" data-tasr="1" style="display:flex;gap:8px;align-items:center">'+IC('reset',18)+'تصفير</button>'}
  else{var c=getC(m),txt=m==='ist'?'أَسْتَغْفِرُ اللَّهَ':'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ';
@@ -193,7 +193,7 @@ function mineAddView(){
 function mineCView(){var x=mineGet(view.id);
  if(!x)return '<div class="scr rd"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>أذكاري</h3><span style="width:42px"></span></div><div class="mc"><p class="note">الذكر ده مش موجود.</p></div></div>';
  var c=mineC(x),dn=c>=x.n,f=x.n?Math.min(1,c/x.n):0,fs=x.t.length>220?18:x.t.length>120?20:23;
- return '<div class="scr rd" data-tapall="1"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+(x.m==='d'?'ورد يومي'+(x.tm?' · '+fmtT(mins(x.tm)):''):'مرة واحدة')+'</h3><span style="width:42px"></span></div>'+
+ return '<div class="scr rd" data-tapall="mine"><div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+(x.m==='d'?'ورد يومي'+(x.tm?' · '+fmtT(mins(x.tm)):''):'مرة واحدة')+'</h3><span style="width:42px"></span></div>'+
  '<div class="mc" style="justify-content:center">'+
  '<div class="mctext" style="font-size:'+fs+'px">'+esc(x.t)+'</div>'+
  '<button class="mctr'+(dn?' dn':'')+'" data-mine-tap="1">'+ring(260,7,f,dn?'var(--acc2)':'var(--gold)','var(--line)')+'<span class="n"><b>'+(dn?IC('check',40):an(c))+'</b><small>من '+an(x.n)+'</small></span></button>'+
@@ -242,7 +242,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٢ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٣ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -323,14 +323,17 @@ function bind(){
   if(navigator.vibrate)navigator.vibrate(dn?[30,50,30]:8);
   if(dn){mt.classList.add('dn');pr.setAttribute('stroke','var(--acc2)');mt.querySelector('b').innerHTML=IC('check',40);toast('ما شاء الله، خلصت الذكر')}};
  if(mt)mt.onclick=function(e){e.stopPropagation();mineTap()};
- /* The whole counter screen counts: the text and the empty space around the ring, not just the
-    ring. Every button (back, reset, delete, the ring itself) is excluded, and a scroll drag or a
-    swipe is never counted as a tap. */
+ /* Tapping anywhere on a counter screen counts: the text and the empty space around the ring, not
+    just the ring. Every button (back, reset, delete, the ring, the tabs, the segments) is
+    excluded, and a scroll drag or a swipe is never counted as a tap. */
+ var tasTap=function(){if(view.t!=='tas')return;
+  if(S.tm==='free'){S.tas++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(S.tt&&S.tas%S.tt===0?[30,50,30]:8);render()}
+  else{var c=getC(S.tm),was=c.n>=c.g;c.n++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(c.n===c.g?[30,50,30]:8);if(c.n===c.g&&!was)toast('ما شاء الله، حققت هدف اليوم');render()}};
  var ta=document.querySelector('[data-tapall]');
- if(ta){var tx0=0,ty0=0,tmoved=false;
+ if(ta){var tx0=0,ty0=0,tmoved=false,tkind=ta.getAttribute('data-tapall');
   ta.addEventListener('touchstart',function(e){if(e.touches.length===1){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY}tmoved=false},{passive:true});
   ta.addEventListener('touchmove',function(e){var t=e.touches[0];if(t&&(Math.abs(t.clientX-tx0)>10||Math.abs(t.clientY-ty0)>10))tmoved=true},{passive:true});
-  ta.onclick=function(e){if(tmoved)return;if(e.target.closest&&e.target.closest('button'))return;mineTap()}}
+  ta.onclick=function(e){if(tmoved)return;if(e.target.closest&&e.target.closest('button'))return;if(tkind==='tas')tasTap();else mineTap()}}
  document.querySelectorAll('[data-mine-reset]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;x.c=0;x.d=today();save();render()}});
  document.querySelectorAll('[data-mine-del]').forEach(function(b){b.onclick=function(){var x=mineGet(view.id);if(!x)return;if(!confirm('تحذف الذكر ده؟'))return;S.mine=mineList().filter(function(y){return y.i!==x.i});save();view={t:'mine'};render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}});
  document.querySelectorAll('[data-season]').forEach(function(b){b.onclick=function(){view={t:'season'};render()}});
@@ -340,11 +343,11 @@ function bind(){
  var tz=document.querySelector('[data-tapzone]');if(tz)tz.onclick=function(e){if(Date.now()-lastSwipe<500)return;if(!e.target.closest('button'))tap()};
  document.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var id=+b.dataset.fav;S.fav[id]=!S.fav[id];if(!S.fav[id])delete S.fav[id];save();render()}});
  document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){openShare(DH[+b.dataset.share])}});
- var tb=document.querySelector('[data-tas]');if(tb)tb.onclick=function(){S.tas++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(S.tt&&S.tas%S.tt===0?[30,50,30]:8);render()};
+ var tb=document.querySelector('[data-tas]');if(tb)tb.onclick=function(e){e.stopPropagation();tasTap()};
  var tr=document.querySelector('[data-tasr]');if(tr)tr.onclick=function(){S.tas=0;save();render()};
  document.querySelectorAll('[data-tt]').forEach(function(b){b.onclick=function(){S.tt=+b.dataset.tt;save();render()}});
  document.querySelectorAll('[data-tm]').forEach(function(b){b.onclick=function(){S.tm=b.dataset.tm;save();render()}});
- var cm=document.querySelector('[data-ctrm]');if(cm)cm.onclick=function(){var c=getC(cm.dataset.ctrm);var was=c.n>=c.g;c.n++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(c.n===c.g?[30,50,30]:8);if(c.n===c.g&&!was)toast('ما شاء الله، حققت هدف اليوم');render()};
+ var cm=document.querySelector('[data-ctrm]');if(cm)cm.onclick=function(e){e.stopPropagation();tasTap()};
  document.querySelectorAll('[data-goal]').forEach(function(b){b.onclick=function(){getC(S.tm).g=+b.dataset.goal;save();render()}});
  var cr=document.querySelector('[data-ctrr]');if(cr)cr.onclick=function(){getC(cr.dataset.ctrr).n=0;save();render()};
  document.querySelectorAll('[data-city]').forEach(function(s){s.onchange=function(){S.city=s.value;save();render()}});
