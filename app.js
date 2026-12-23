@@ -138,7 +138,7 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
 
 /* ---- ui ---- */
 function ring(sz,sw,f,col,tr){var r=(sz-sw)/2,c=2*Math.PI*r;f=Math.max(0,Math.min(1,f));return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+(tr||'rgba(255,255,255,.22)')+'" stroke-width="'+sw+'"/><circle class="pr" cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-f)+'" style="transition:stroke-dashoffset .35s ease"/></svg>'}
-function tabs(){var T=[['home','home','الرئيسية'],['fav','heart','المفضلة'],['pray','mosque','الصلاة'],['tas','beads','المسبحة'],['stat','chart','إنجازك'],['set','gear','الإعدادات']];
+function tabs(){var T=[['home','home','الرئيسية'],['fav','heart','المفضلة'],['pray','mosque','الصلاة'],['tas','beads','المسبحة'],['stat','chart','إنجازك']];
  return '<div class="tabs">'+T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(view.t===t[0]?'on':'')+'">'+IC(t[1],22)+t[2]+'</button>'}).join('')+'</div>'}
 function render(){
  document.body.className=S.dark?'dark':'';document.documentElement.style.setProperty('--fs',S.fs+'px');
@@ -148,7 +148,7 @@ function render(){
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="left" data-cd="1">'+fmtLeft(n.left)+'</div></div>'}
 function home(){var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
  var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}),gr=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
- var st=streaks(),gt=greet(),h='<div class="hrow"><h1 class="h1 greet'+(gt.length>15?' greet-sm':'')+'">'+gt+'</h1>'+'<span class="hdate">'+IC('moon',14)+'<span class="hij">'+hij+'</span></span></div>';
+ var st=streaks(),gt=greet(),h='<div class="htop"><span class="hdate">'+IC('moon',14)+'<span class="hij">'+hij+'</span></span><button class="hgear" data-go="set" aria-label="الإعدادات">'+IC('cog',19)+'</button></div>'+'<h1 class="h1 greet'+(gt.length>15?' greet-sm':'')+'">'+gt+'</h1>';
  h+='<div class="hero"><div class="k">'+IC(CATIC[sc],18)+(sg.why||'الآن')+'</div><h2>'+c.n+'</h2><p>'+(p.done>=p.n?'أتممت '+c.n+'، تقبّل الله':'تم '+an(p.done)+' من '+an(p.n)+' · '+c.d)+'</p><div class="row"><button class="go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+IC('chev',18)+'</button><div class="rg">'+ring(62,5,f,'#fff')+'<b>'+an(Math.round(f*100))+'٪</b></div></div></div>';
  h+=pill();h+=seasonCard();
  h+='<div class="chips"><div class="chip"><span class="ci">'+IC('flame',22)+'</span><b>'+an(st.cur)+'</b><small>يوم متواصل</small></div><div class="chip"><span class="ci">'+IC('beads',22)+'</span><b>'+an(histDay(today()).n)+'</b><small>ذكر اليوم</small></div></div>';
@@ -252,7 +252,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٥ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٣٦ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -298,6 +298,7 @@ function bind(){
  document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){view={t:b.dataset.t};render()}});
  document.querySelectorAll('[data-read]').forEach(function(b){b.onclick=function(){var c=b.dataset.read,l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
  document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){view={t:'home'};render()}});
+ document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){view={t:b.dataset.go};render()}});
  document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){back()}});
  var gp=document.querySelector('[data-gopray]');if(gp)gp.onclick=function(){view={t:'pray'};render()};
  var ag=document.querySelector('[data-again]');if(ag)ag.onclick=function(){var p=dayP();Object.keys(p).forEach(function(k){if(k.indexOf(view.id+'|')===0)delete p[k]});save();view.i=0;render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}};
