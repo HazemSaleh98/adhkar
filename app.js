@@ -104,7 +104,7 @@ function readView(){var l=list(view.id),c=catById(view.id);
  var segs=l.map(function(x,j){var dn=cnt(view.id,x.id)>=x.k;return '<i class="'+(dn?'d':j===view.i?'c':'')+'"></i>'}).join('');
  return '<div class="scr rd"><div class="rtop"><button class="cb" data-home="1">'+IC('next',20)+'</button><h3>'+c.n+' · '+an(view.i+1)+'/'+an(l.length)+'</h3><button class="cb" data-share="'+d.id+'">'+IC('share',19)+'</button><button class="cb'+(S.fav[d.id]?' on':'')+'" data-fav="'+d.id+'">'+IC('heart',20)+'</button></div><div class="segs">'+segs+'</div>'+
  '<div class="rbody" data-tapzone="1"><div class="pcard" data-d="'+d.id+'"><div class="tx" style="font-size:'+sizeFor(d.t)+'px">'+esc(d.t)+'</div>'+(d.s?'<div class="src">'+esc(d.s)+'</div>':'')+(d.h?'<div class="fd">'+esc(d.h)+'</div>':'')+'</div></div>'+
- '<div class="dock"><button class="cb nv" data-nav="-1" '+(view.i<=0?'disabled':'')+'>'+IC('next',22)+'</button><button class="ctr'+(done?' dn':'')+'" data-ctr="1">'+ring(132,6,f,'var(--acc2)','var(--line)')+'<span class="n"><b>'+(done?IC('check',34):an(d.k-n))+'</b><small>'+(d.k>1?'من '+an(d.k):'مرة')+'</small></span></button><button class="cb nv" data-nav="1" '+(view.i>=l.length?'disabled':'')+'>'+IC('chev',22)+'</button></div></div>'}
+ '<div class="dock"><button class="cb nv" data-nav="-1" '+(view.i<=0?'disabled':'')+'>'+IC('next',22)+'</button><button class="ctr'+(done?' dn':'')+'" data-ctr="1">'+ring(132,6,f,'var(--acc2)','var(--line)')+'<span class="n"><b>'+(done?IC('check',34):an(n<d.k?n+1:d.k))+'</b><small>'+(d.k>1?'من '+an(d.k):'مرة')+'</small></span></button><button class="cb nv" data-nav="1" '+(view.i>=l.length?'disabled':'')+'>'+IC('chev',22)+'</button></div></div>'}
 function row(ic,t,ctl){return '<label><span class="l"><span class="ib">'+IC(ic,18)+'</span>'+t+'</span>'+ctl+'</label>'}
 function sw(k,v){return '<input type="checkbox" class="sw" data-k="'+k+'" '+(v?'checked':'')+'>'}
 function hhmm(x){x=((Math.round(x)%1440)+1440)%1440;return p2(Math.floor(x/60))+':'+p2(x%60)}
@@ -128,7 +128,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ١٤ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ١٥ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -159,6 +159,17 @@ function openShare(d){var ov=document.createElement('div');ov.className='ov';ov.
   if(a==='share'){var f=new File([blob],'dhikr.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else if(navigator.share)navigator.share({text:d.t}).catch(function(){});else toast('استخدم حفظ الصورة')}
   if(a==='save'){var l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='dhikr.png';document.body.appendChild(l);l.click();l.remove()}}}
 window.__share=openShare;
+var lastSwipe=0;
+/* Swipe on the reading screen: right = next dhikr, left = previous. A swipe that starts on a button
+   (the counter, the arrows) is left alone, and a mostly-vertical drag stays a page scroll. */
+function swipeRead(){var rd=document.querySelector('.scr.rd');if(!rd)return;var sx=0,sy=0,st=0,on=false;
+ rd.addEventListener('touchstart',function(e){if(e.touches.length!==1){on=false;return}var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();on=!(e.target.closest&&e.target.closest('button'))},{passive:true});
+ rd.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches[0];if(!t)return;
+  var dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>900)return;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  var l=list(view.id);
+  if(dx>0){if(view.i<l.length){view.i++;lastSwipe=Date.now();render()}}
+  else{if(view.i>0){view.i--;lastSwipe=Date.now();render()}}},{passive:true})}
 function bind(){
  document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){view={t:b.dataset.t};render()}});
  document.querySelectorAll('[data-read]').forEach(function(b){b.onclick=function(){var c=b.dataset.read,l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
@@ -169,9 +180,10 @@ function bind(){
  var tap=function(){var l=list(view.id),d=l[view.i],p=dayP(),k=view.id+'|'+d.id;if((p[k]||0)>=d.k)return;p[k]=(p[k]||0)+1;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(12);
   var done=p[k]>=d.k,c=document.querySelector('.ctr');c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse');
   var pr=c.querySelector('.pr'),r=+pr.getAttribute('r'),C=2*Math.PI*r;pr.setAttribute('stroke-dashoffset',C*(1-p[k]/d.k));
-  if(done){c.classList.add('dn');c.querySelector('b').innerHTML=IC('check',34);if(navigator.vibrate)navigator.vibrate([20,40,20]);if(view.id==='morning'||view.id==='evening'){try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}setTimeout(advance,650)}else c.querySelector('b').textContent=an(d.k-p[k])};
+  if(done){c.classList.add('dn');c.querySelector('b').innerHTML=IC('check',34);if(navigator.vibrate)navigator.vibrate([20,40,20]);if(view.id==='morning'||view.id==='evening'){try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}setTimeout(advance,650)}else c.querySelector('b').textContent=an(p[k]<d.k?p[k]+1:d.k)};
  var ct=document.querySelector('[data-ctr]');if(ct)ct.onclick=function(e){e.stopPropagation();tap()};
- var tz=document.querySelector('[data-tapzone]');if(tz)tz.onclick=function(e){if(!e.target.closest('button'))tap()};
+ swipeRead();
+ var tz=document.querySelector('[data-tapzone]');if(tz)tz.onclick=function(e){if(Date.now()-lastSwipe<500)return;if(!e.target.closest('button'))tap()};
  document.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var id=+b.dataset.fav;S.fav[id]=!S.fav[id];if(!S.fav[id])delete S.fav[id];save();render()}});
  document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){openShare(DH[+b.dataset.share])}});
  var tb=document.querySelector('[data-tas]');if(tb)tb.onclick=function(){S.tas++;recordCount(1);save();if(navigator.vibrate)navigator.vibrate(S.tt&&S.tas%S.tt===0?[30,50,30]:8);render()};
