@@ -173,3 +173,16 @@ input[type=text]{font-family:inherit;font-size:16px;color:var(--ink);background:
 .season .it .e{color:var(--mut);display:flex}
 .season .it .e svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .season .note{margin:14px 2px 0;font-size:11px;color:var(--mut);line-height:1.6}
+
+/* ===== استعداد رمضان — الوضع الليلي ===== */
+body.dark .t-rajab{--sacc:#63c8a9;--stint:rgba(99,200,169,.15);--sh1:#082b26;--sh2:#10513f}
+body.dark .t-shaban{--sacc:#e6a3b1;--stint:rgba(230,163,177,.15);--sh1:#37161f;--sh2:#5b2a37}
+body.dark .t-ramadan{--sacc:#e8c47e;--stint:rgba(232,196,126,.16);--sh1:#43300f;--sh2:#7a5922}
+body.dark .shero{box-shadow:0 14px 28px rgba(0,0,0,.35)}
+body.dark .stabs button.on{color:#08120f;box-shadow:0 8px 16px rgba(0,0,0,.35)}
+body.dark .sdot{border-color:rgba(255,255,255,.24)}
+body.dark .sdot.done{background:var(--sacc);border-color:var(--sacc)}
+body.dark .sdot svg{stroke:#08120f}
+body.dark .pbar{background:rgba(255,255,255,.10)}
+body.dark .smsg{background:linear-gradient(180deg,#1b1610,#241c12);border-color:rgba(216,180,104,.30)}
+body.dark .scard .si,body.dark .season .it .ib{background:var(--stint);color:var(--sacc)}
