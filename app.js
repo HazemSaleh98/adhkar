@@ -137,7 +137,7 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
     '<div class="snote">'+(n>=5?'ما شاء الله، أتممت ورد اليوم':'أتممت '+an(n)+' من ٥ — كمّل وردك قبل النوم')+'</div></div>'+
    '<div class="smsg"><div class="k">رسالة اليوم</div><p>'+d.msg+'</p></div>'+
    '<div class="sec">محتوى '+d.n+'</div><div class="list">'+rows+'</div>'+
-   '<p class="note">الأذكار من حصن المسلم بمصادرها. العدّادات بتقويم أم القرى.</p>'+
+   '<p class="note">الأذكار من حصن المسلم</p>'+
   '</div></div>';
  return hh}
 
@@ -205,7 +205,7 @@ function prayView(){var P=ptoday(),n=nextPrayer(),c=city(),now=new Date();
  h+='<div class="hero"><div class="k">'+IC('mosque',18)+'الصلاة القادمة</div><h2>'+n.n+'</h2><p>'+fmtT(n.at)+'</p><div class="row"><div class="cdl" data-cd="1">'+fmtLeft(n.left)+'</div><span style="opacity:.8;font-size:13px">متبقي</span></div></div>';
  h+='<div class="list">'+PN.map(function(x){var isN=x[0]===n.k,past=P.t[x[0]]<=P.now&&!isN;return '<div class="it prow'+(isN?' nx':'')+(past?' ps':'')+'" style="cursor:default"><div class="ib">'+IC(x[0]==='fajr'?'sunrise':x[0]==='sunrise'?'sun':x[0]==='maghrib'?'sunset':x[0]==='isha'?'moon':'sun',22)+'</div><div class="t"><b>'+x[1]+'</b></div><div class="e" style="font-size:16px;color:var(--ink)">'+fmtT(P.t[x[0]])+'</div></div>'}).join('')+'</div>';
  h+='<div class="list st"><label><span class="l"><span class="ib">'+IC('pin',18)+'</span>المدينة</span><select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>';
- h+='<p class="note">طريقة الحساب: '+P.method+'. الحساب فلكي يعمل بدون إنترنت (خوارزمية praytimes.org). قد يختلف عن التقويم المحلي بدقيقة أو دقيقتين، فاعتمد على تقويم بلدك للاحتياط.</p>';return h}
+ return h}
 function tasView(){var m=S.tm,seg='<div class="seg">'+[['free','حرة'],['ist','استغفار'],['sal','صلاة على النبي']].map(function(x){return '<button data-tm="'+x[0]+'" class="'+(m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
  var h='<h1 class="h1">المسبحة</h1><p class="sub">اضغط في أي حتة في الشاشة للعدّ</p><div class="tw">'+seg;
  if(m==='free'){var t=S.tt==null?33:S.tt,n=t?S.tas%t:S.tas,lap=t?Math.floor(S.tas/t):0,f=t?n/t:0;
@@ -313,7 +313,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٣ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٤ · © Hazem Saleh</p>'}
 function ivStatus(){if(!S.iv.on)return '';var w=S.next?new Date(S.next):null;
  return 'التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')}
 function permTxt(){if(!('Notification' in window))return 'غير متاحة هنا، أضف التطبيق للشاشة الرئيسية';return {granted:'مفعّلة',denied:'مرفوضة، فعّلها من إعدادات الآيفون',default:'لسه ماتفعّلتش'}[Notification.permission]}
