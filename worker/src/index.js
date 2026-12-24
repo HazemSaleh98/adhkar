@@ -1,5 +1,6 @@
 import { sendPush, b64u } from './webpush.js';
 import { isDue, dueCustom, localParts } from './schedule.js';
+import { calc } from './prayer.js';
 // Generic texts only: the server knows nothing about the user.
 const PHRASES = ['سبحان الله وبحمده، سبحان الله العظيم', 'أستغفر الله وأتوب إليه', 'لا حول ولا قوة إلا بالله', 'اللهم صلِّ وسلِّم على نبينا محمد', 'سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر'];
 const HOSTS = [/^web\.push\.apple\.com$/, /^[a-z0-9.-]+\.push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^[a-z0-9.-]+\.notify\.windows\.com$/];
@@ -24,6 +25,10 @@ export function validate(b) {
   const st = b.settings || {};
   if (st.tz) { try { new Intl.DateTimeFormat('en', { timeZone: st.tz }); } catch { return 'bad tz'; } }
   if (st.interval != null && !(Number.isInteger(st.interval) && st.interval >= 0 && st.interval <= 1440)) return 'bad interval';
+  if (st.lat != null && !(typeof st.lat === 'number' && st.lat >= -90 && st.lat <= 90)) return 'bad lat';
+  if (st.lon != null && !(typeof st.lon === 'number' && st.lon >= -180 && st.lon <= 180)) return 'bad lon';
+  if (st.method != null && !['egypt', 'makkah', 'mwl', 'isna'].includes(st.method)) return 'bad method';
+  for (const o of [st.moff, st.eoff]) if (o != null && !(Number.isInteger(o) && o >= -180 && o <= 180)) return 'bad offset';
   for (const t of [st.from, st.to, st.morning, st.evening, st.sahoor, st.iftar, st.ashr]) if (t != null && !okTime(t)) return 'bad time';
   if (st.done != null && (typeof st.done !== 'object' || typeof st.done.m !== 'boolean' || typeof st.done.e !== 'boolean')) return 'bad done';
   if (st.custom != null) {
@@ -82,10 +87,11 @@ export async function handle(req, env, now = Date.now()) {
   const s = b.subscription, st = b.settings || {}, tz = st.tz || 'Africa/Cairo';
   // done.m / done.e mean "this period's adhkar is finished today", so the reminder can be skipped.
   const day = localParts(now, tz).day, doneM = st.done && st.done.m ? day : '', doneE = st.done && st.done.e ? day : '';
-  const vals = [tz, st.interval || 0, st.from || null, st.to || null, st.morning || null, st.evening || null, st.sahoor || null, st.iftar || null, st.ashr || null, doneM, doneE];
+  const vals = [tz, st.interval || 0, st.from || null, st.to || null, st.morning || null, st.evening || null, st.sahoor || null, st.iftar || null, st.ashr || null, doneM, doneE,
+    st.lat == null ? null : st.lat, st.lon == null ? null : st.lon, st.method || null, st.moff || 0, st.eoff || 0];
   if (b.id != null) { // update an existing subscription (needs its secret)
     if (!idOk(b.id) || typeof b.token !== 'string') return json(env, { error: 'bad' }, 400);
-    const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,sahoor=?,iftar=?,ashr=?,done_m=?,done_e=?,fail=0 WHERE id=? AND token_hash=?')
+    const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,sahoor=?,iftar=?,ashr=?,done_m=?,done_e=?,lat=?,lon=?,method=?,moff=?,eoff=?,fail=0 WHERE id=? AND token_hash=?')
       .bind(s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, b.id, await sha(b.token)).run();
     if (!(r && r.meta && r.meta.changes)) return json(env, { error: 'unknown subscription' }, 404);
     await putCustom(env, b.id, st.custom || []);
@@ -96,7 +102,7 @@ export async function handle(req, env, now = Date.now()) {
   const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM subs').first();
   if (cnt && cnt.n >= (+env.MAX_SUBS || 100)) return json(env, { error: 'full' }, 503);
   const id = rnd(16), token = rnd(32);
-  await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,sahoor,iftar,ashr,done_m,done_e,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+  await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,sahoor,iftar,ashr,done_m,done_e,lat,lon,method,moff,eoff,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .bind(id, await sha(token), s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, now, now).run();
   await putCustom(env, id, st.custom || []);
   return json(env, { ok: true, id, token });
@@ -143,6 +149,21 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
     // Rows created before morning/evening existed keep their two daily times from the legacy `fixed` list.
     let morning = r.morning, evening = r.evening;
     if (!morning && !evening) { try { const f = JSON.parse(r.fixed || '[]'); if (Array.isArray(f)) { morning = f[0] || null; evening = f[1] || null; } } catch { /* ignore */ } }
+    // With a place on file, the reminder times come from the sun for this very day: Fajr+15 for the
+    // morning adhkar, Maghrib for the evening one, Isha for the last ten nights. The stored clock
+    // times are only a fallback for rows that never sent a location.
+    if (r.lat != null && r.lon != null) {
+      try {
+        const lp = localParts(now, r.tz || 'Africa/Cairo');
+        const t = calc(lp.y, lp.mo, lp.d, r.lat, r.lon, r.tz || 'Africa/Cairo', r.method || 'egypt').t;
+        const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+        morning = hm(t.fajr + 15 + (r.moff || 0));
+        evening = hm(t.maghrib + (r.eoff || 0));
+        sahoor = hm(t.fajr - 30);
+        iftar = hm(t.maghrib - 10);
+        ashr = hm(t.isha);
+      } catch { /* keep the stored times */ }
+    }
     const s = { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, done_m: r.done_m || '', done_e: r.done_e || '',
       sahoor: r.sahoor, iftar: r.iftar, ashr: r.ashr, done_s: r.done_s || '', done_i: r.done_i || '', done_a: r.done_a || '', last_sent_ms: r.last_sent_ms };
     const d = isDue(s, now); if (!d.due) continue;

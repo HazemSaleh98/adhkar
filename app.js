@@ -274,11 +274,12 @@ function sw(k,v){return '<input type="checkbox" class="sw" data-k="'+k+'" '+(v?'
 function hhmm(x){x=((Math.round(x)%1440)+1440)%1440;return p2(Math.floor(x/60))+':'+p2(x%60)}
 /* Background reminders: one at morning adhkar time (15 min after Fajr) and one at evening adhkar
    time (15 min after Asr), each once a day, and skipped for a period already finished today. */
-function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening');
+function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),c=city();
  var hh=hijri(devNow()),fast=(hh.m===7||hh.m===8||hh.m===9),ashr=(hh.m===9&&hh.d>=21);
  return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),interval:0,from:S.iv.from,to:S.iv.to,
-  morning:S.m.on?hhmm(P.t.fajr+15):null,evening:S.e.on?hhmm(P.t.asr+15):null,
-  sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?'20:00':null,
+  morning:S.m.on?hhmm(P.t.fajr+15):null,evening:S.e.on?hhmm(P.t.maghrib):null,
+  sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?hhmm(P.t.isha):null,
+  lat:c[2],lon:c[3],method:c[5],moff:0,eoff:0,
   done:{m:mp.n>0&&mp.done>=mp.n,e:ep.n>0&&ep.done>=ep.n},
   custom:mineList().filter(function(x){return x.m==='d'&&x.tm}).map(function(x){return {i:x.i,t:x.tm}})}}
 function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
@@ -302,7 +303,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٥ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٦ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -489,9 +490,17 @@ function tock(){if(!S.tick||!AC||AC.state!=='running')return;try{
 ['touchstart','click'].forEach(function(n){document.addEventListener(n,unlock,{passive:true})});
 function chime(){if(!S.snd||!AC||AC.state!=='running')return;try{[[660,0],[880,.22]].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+f[1];o.type='sine';o.frequency.value=f[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.75)})}catch(e){}}
 var wlk=null;function applyWL(){if(!('wakeLock' in navigator))return;if(S.wl&&!document.hidden&&!wlk){navigator.wakeLock.request('screen').then(function(l){wlk=l;l.addEventListener('release',function(){wlk=null})}).catch(function(){})}else if(!S.wl&&wlk){wlk.release();wlk=null}}
-function notify(title,body){if(nm())title=title+' يا '+nm();chime();if(navigator.vibrate)navigator.vibrate([200,100,200]);if('Notification' in window&&Notification.permission==='granted'&&!(window.AdhkarPush&&AdhkarPush.active())){try{if(reg)reg.showNotification(title,{body:body,icon:'icons/icon-192.png',dir:'rtl',lang:'ar',tag:'adhkar'});else new Notification(title,{body:body})}catch(e){}}}
+/* force=1: a reminder the user set himself (the every-N-minutes dhikr). It must always show a
+   visible notification, push on or off, and with its own tag so iOS never treats it as an update
+   of an earlier one. The morning/evening pair is left to the server while push is on. */
+function notify(title,body,force){if(nm())title=title+' يا '+nm();chime();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+ if('Notification' in window&&Notification.permission==='granted'&&(force||!(window.AdhkarPush&&AdhkarPush.active()))){
+  try{var o={body:body,icon:'icons/icon-192.png',dir:'rtl',lang:'ar',tag:force?('adhkar-'+Date.now()):'adhkar'};
+   if(reg)reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}}
 function mins(t){var p=t.split(':');return +p[0]*60+ +p[1]}
 function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=today(),due=[];
+ // Morning and evening adhkar follow the sun: Fajr+15 and Maghrib, recomputed when the day turns.
+ try{if(S.td!==k){var P0=ptoday();S.td=k;S.m.t=hhmm(P0.t.fajr+15);S.e.t=hhmm(P0.t.maghrib);save()}}catch(e){}
  if(!S.fired[k]){S.fired={};S.fired[k]={}}
  [['m','أذكار الصباح','حان وقت أذكار الصباح 🌅'],['e','أذكار المساء','حان وقت أذكار المساء 🌇']].forEach(function(x){var c=S[x[0]];
   if(c.on&&!S.fired[k][x[0]]&&m>=mins(c.t)&&m<mins(c.t)+180){S.fired[k][x[0]]=1;due.push({at:mins(c.t),t:x[1],b:x[2]})}});
@@ -499,10 +508,10 @@ function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=to
  var iv=S.iv,ivd=null;if(iv.on){var inW=m>=mins(iv.from)&&m<=mins(iv.to);
   if(!S.next)S.next=Date.now()+iv.min*6e4;
   if(Date.now()>=S.next){S.next=Date.now()+iv.min*6e4;if(inW){var d=POOL[Math.floor(Math.random()*POOL.length)];ivd={at:m,t:'ذكر',b:d.t}}}}
- if(ivd)due.push(ivd);
+ if(ivd){ivd.f=1;due.push(ivd)}
  save();
  // Catch-up after the phone froze the page: several reminders can be due at once. Show only the latest one, never a burst.
- if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b)}}
+ if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b,due[0].f)}}
 setInterval(tick,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 window.addEventListener('resize',fitHome);window.addEventListener('orientationchange',function(){setTimeout(fitHome,180)});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitHome);

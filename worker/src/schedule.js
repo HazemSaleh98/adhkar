@@ -2,7 +2,7 @@
 export function localParts(nowMs, tz) {
   const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit' });
   const o = {}; for (const p of f.formatToParts(new Date(nowMs))) o[p.type] = p.value;
-  return { day: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute };
+  return { day: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute, y: +o.year, mo: +o.month, d: +o.day };
 }
 const toMin = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
 // s: {tz, interval (min, >=1), from:'HH:MM', to:'HH:MM', morning:'HH:MM'|null, evening:'HH:MM'|null,
