@@ -506,3 +506,32 @@ body.dark.t4{--track:rgba(255,255,255,.18)}
 /* ===== v62c: silver keeps a real call to action ===== */
 body.t4{--btn1:#4b5f68;--btn2:#3f5058;--btnt:#f7f9fa}
 body.dark.t4{--btn1:#8fa8b4;--btn2:#a9c0cc;--btnt:#0b0e10}
+/* ===== v63: four more themes ===== */
+/* 5 - نبيتي وخمري */
+body.t5{--bg:#f7eef0;--bg2:#f0e2e6;--card:#fffbfb;--ink:#3a1420;--mut:#6e4550;--acc:#7d2438;--acc2:#9a3549;--gold:#8a4a3c;--line:rgba(58,20,32,.10);--tint:rgba(125,36,56,.10);--track:rgba(58,20,32,.22);--sh:0 1px 2px rgba(58,20,32,.05),0 8px 24px rgba(58,20,32,.08);
+ --bn1:#3d0f1d;--bn2:#6b1f33;--bn3:#8a2b42;--bnw:#f3cfc4;--pl1:#f0c8c0;--pl2:#d69a8e;--plt:#3a1418;--btn1:#e8b4a4;--btn2:#c98a78;--btnt:#3a1418;--onacc:#fffbfb;--rule:rgba(138,74,60,.40)}
+body.dark.t5{--bg:#120609;--bg2:#1a0a10;--card:#2d151c;--ink:#f7e9ea;--mut:#c4a3aa;--acc:#e79aa8;--acc2:#c97f8e;--gold:#d9a08e;--line:rgba(255,255,255,.10);--tint:rgba(231,154,168,.14);--track:rgba(255,255,255,.18);--sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);
+ --bn1:#1a070d;--bn2:#3a1220;--bn3:#551b2c;--bnw:#f3cfc4;--pl1:#f0c8c0;--pl2:#d69a8e;--plt:#3a1418;--btn1:#e8b4a4;--btn2:#c98a78;--btnt:#3a1418;--onacc:#120609;--rule:rgba(217,160,142,.34)}
+
+/* 6 - فيروزي ورملي */
+body.t6{--bg:#eef6f4;--bg2:#e1efec;--card:#fbfefd;--ink:#0e3330;--mut:#4f6d68;--acc:#0f6b63;--acc2:#158a80;--gold:#8a6a3a;--line:rgba(14,51,48,.10);--tint:rgba(15,107,99,.10);--track:rgba(14,51,48,.22);--sh:0 1px 2px rgba(14,51,48,.05),0 8px 24px rgba(14,51,48,.08);
+ --bn1:#0b3b36;--bn2:#12635a;--bn3:#18827a;--bnw:#cdeee8;--pl1:#f0e0c6;--pl2:#d6bd97;--plt:#3a2a14;--btn1:#0f7a70;--btn2:#0b5f57;--btnt:#ffffff;--onacc:#fbfefd;--rule:rgba(138,106,58,.40)}
+body.dark.t6{--bg:#04100e;--bg2:#081a17;--card:#102a26;--ink:#e6f6f3;--mut:#93b5af;--acc:#45c9b8;--acc2:#2fa596;--gold:#d6bd97;--line:rgba(255,255,255,.10);--tint:rgba(69,201,184,.14);--track:rgba(255,255,255,.18);--sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);
+ --bn1:#06211e;--bn2:#0b3b36;--bn3:#10544c;--bnw:#cdeee8;--pl1:#f0e0c6;--pl2:#d6bd97;--plt:#3a2a14;--btn1:#0f7a70;--btn2:#0b5f57;--btnt:#ffffff;--onacc:#04100e;--rule:rgba(214,189,151,.34)}
+
+/* 7 - بنفسجي ليلي */
+body.t7{--bg:#f4f0f8;--bg2:#ebe4f3;--card:#fdfbff;--ink:#2a1838;--mut:#5f4b70;--acc:#6a3a8c;--acc2:#8350a8;--gold:#7a4a92;--line:rgba(42,24,56,.10);--tint:rgba(106,58,140,.10);--track:rgba(42,24,56,.22);--sh:0 1px 2px rgba(42,24,56,.05),0 8px 24px rgba(42,24,56,.08);
+ --bn1:#241033;--bn2:#3f1c55;--bn3:#54266f;--bnw:#e3cdf3;--pl1:#e8d9f5;--pl2:#c9aede;--plt:#2a1838;--btn1:#8b5bb0;--btn2:#6f3f8f;--btnt:#ffffff;--onacc:#fdfbff;--rule:rgba(122,74,146,.40)}
+body.dark.t7{--bg:#0d0713;--bg2:#150c1d;--card:#201530;--ink:#efe6f7;--mut:#b6a3c6;--acc:#b98ee0;--acc2:#9a6fc2;--gold:#d3b3e6;--line:rgba(255,255,255,.10);--tint:rgba(185,142,224,.14);--track:rgba(255,255,255,.18);--sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);
+ --bn1:#150a1f;--bn2:#2a1438;--bn3:#3c1c4e;--bnw:#e3cdf3;--pl1:#e8d9f5;--pl2:#c9aede;--plt:#2a1838;--btn1:#8b5bb0;--btn2:#6f3f8f;--btnt:#ffffff;--onacc:#0d0713;--rule:rgba(211,179,230,.34)}
+
+/* 8 - زيتوني وسيج */
+body.t8{--bg:#f2f3ea;--bg2:#e8ead9;--card:#fbfcf6;--ink:#262a17;--mut:#5d6348;--acc:#4f6b2f;--acc2:#6a8944;--gold:#6f6329;--line:rgba(38,42,23,.10);--tint:rgba(79,107,47,.10);--track:rgba(38,42,23,.22);--sh:0 1px 2px rgba(38,42,23,.05),0 8px 24px rgba(38,42,23,.08);
+ --bn1:#2c331a;--bn2:#414a24;--bn3:#556030;--bnw:#e8ebc8;--pl1:#e9e6cd;--pl2:#cfc9a3;--plt:#2b2a14;--btn1:#5f7038;--btn2:#4a5a2a;--btnt:#ffffff;--onacc:#fbfcf6;--rule:rgba(111,99,41,.40)}
+body.dark.t8{--bg:#0b0d07;--bg2:#12150c;--card:#1e2416;--ink:#eef0e0;--mut:#a8ae8f;--acc:#b6c76a;--acc2:#94a552;--gold:#cfc9a3;--line:rgba(255,255,255,.10);--tint:rgba(182,199,106,.14);--track:rgba(255,255,255,.18);--sh:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);
+ --bn1:#14180c;--bn2:#232a14;--bn3:#333d1c;--bnw:#e8ebc8;--pl1:#e9e6cd;--pl2:#cfc9a3;--plt:#2b2a14;--btn1:#5f7038;--btn2:#4a5a2a;--btnt:#ffffff;--onacc:#0b0d07;--rule:rgba(207,201,163,.34)}
+/* ===== v63b: turquoise leans cyan, away from the app green ===== */
+body.t6{--bg:#ecf6f7;--bg2:#e0eff1;--card:#fbfeff;--ink:#0b3138;--mut:#4b6b71;--acc:#0d6f7d;--acc2:#128a99;--gold:#8a6a3a;--line:rgba(11,49,56,.10);--tint:rgba(13,111,125,.10);--track:rgba(11,49,56,.22);
+ --bn1:#0a3540;--bn2:#0f5b6b;--bn3:#14798c;--bnw:#c9eef4;--pl1:#f0e0c6;--pl2:#d6bd97;--plt:#3a2a14;--btn1:#0f6f7d;--btn2:#0b5865;--btnt:#ffffff}
+body.dark.t6{--bg:#04100f;--bg2:#081a19;--card:#0e2a2d;--ink:#e3f4f6;--mut:#90b2b7;--acc:#4fc9d8;--acc2:#35a9b8;--gold:#d6bd97;--line:rgba(255,255,255,.10);--tint:rgba(79,201,216,.14);--track:rgba(255,255,255,.18);
+ --bn1:#062026;--bn2:#0b3b45;--bn3:#10565f;--bnw:#c9eef4;--pl1:#f0e0c6;--pl2:#d6bd97;--plt:#3a2a14;--btn1:#0f6f7d;--btn2:#0b5865;--btnt:#ffffff}
