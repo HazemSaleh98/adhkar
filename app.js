@@ -146,7 +146,16 @@ function tabs(){var T=[['home','home','الرئيسية'],['fav','heart','الم
  return '<div class="tabs">'+T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(view.t===t[0]?'on':'')+'">'+IC(t[1],22)+t[2]+'</button>'}).join('')+'</div>'}
 /* Fit the home screen to the real viewport: measure the scroller, shrink the
    spacing (--hs) and the type (--ht) until the last occasion line clears the tab bar. */
+/* The app box must match what the phone actually shows: 100% of html is the layout
+   viewport, which is taller than the visible area while Safari's bars are out. */
+function fitAppHeight(){
+ var vv=window.visualViewport,h=vv?vv.height:window.innerHeight;
+ var ae=document.activeElement,typing=ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
+ if(typing||!h)return;
+ document.documentElement.style.setProperty('--app-h',Math.round(h)+'px');
+}
 function fitHome(){
+ fitAppHeight();
  var root=document.documentElement,main=document.querySelector('.main'),tabs=document.querySelector('.tabs');
  root.style.setProperty('--hs','1');root.style.setProperty('--ht','1');
  if(!main||!tabs||!document.querySelector('.hbn'))return;
@@ -286,7 +295,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٣ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٤ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}

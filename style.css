@@ -595,3 +595,30 @@ body.dark .hdy-d i:not(.on){background:var(--track)}
 .occ-t{font-size:calc(12px*var(--ht))}
 .occ-w{font-size:calc(11.5px*var(--ht))}
 .hdy-rg{width:100%!important;height:100%!important}
+
+/* ===== v54: the app is exactly the visible viewport, and the season list ends with air ===== */
+#app{height:var(--app-h,100dvh)}
+@supports not (height:100dvh){#app{height:var(--app-h,100%)}}
+.season .sbody{padding:6px 16px calc(env(safe-area-inset-bottom) + 46px)}
+.season .note{margin-bottom:6px}
+
+/* ===== v54: the season screen wears the selected theme, no fixed month palette ===== */
+.shero{background:linear-gradient(150deg,var(--bn1),var(--bn2) 55%,var(--bn3))!important;color:var(--bnw)!important;box-shadow:var(--sh)!important}
+.shero .sname,.shero .snum{color:var(--bnw)!important}
+.shero .stag,.shero .sunit,.shero .ssub{color:var(--bnw)!important;opacity:.9}
+.strack .bar i{background:var(--bnw)!important;opacity:.9}
+.stabs button.on{background:var(--acc)!important;color:var(--onacc)!important;box-shadow:var(--sh)!important}
+.streak{background:var(--tint)!important;color:var(--acc)!important}
+.sdot{border-color:var(--track)!important}
+.sdot.done{background:var(--acc)!important;border-color:var(--acc)!important}
+.sdot svg{stroke:var(--onacc)!important}
+.pbar{background:var(--track)!important}
+.pbar i{background:var(--acc)!important}
+.smsg{background:var(--card)!important;border-color:var(--line)!important}
+.smsg .k{color:var(--gold)!important}
+.season .it .ib{background:var(--tint)!important;color:var(--acc)!important}
+/* the page ornament keeps its month shape but takes the theme accent */
+.season.t-rajab{--orn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='white' stroke-width='1.2'><path d='M0 56c0-12 8-20 16-20s16 8 16 20M32 56c0-12 8-20 16-20s16 8 16 20'/><path d='M16 36v-6M48 36v-6'/></g></svg>")}
+.season.t-shaban{--orn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='white' stroke-width='1.2'><circle cx='32' cy='32' r='16'/><circle cx='0' cy='0' r='16'/><circle cx='64' cy='0' r='16'/><circle cx='0' cy='64' r='16'/><circle cx='64' cy='64' r='16'/></g></svg>")}
+.season.t-ramadan{--orn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='white' stroke-width='1.2'><path d='M36 4v6'/><path d='M28 14h16l-2 5H30z'/><path d='M26 22h20v14a10 10 0 0 1-20 0z'/><path d='M36 46v6'/><path d='M30 52h12'/></g></svg>")}
+.season .sorn{background-image:none!important;background-color:var(--acc);opacity:.12;-webkit-mask-image:var(--orn);mask-image:var(--orn);-webkit-mask-repeat:repeat;mask-repeat:repeat;-webkit-mask-size:64px 64px;mask-size:64px 64px}
