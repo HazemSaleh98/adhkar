@@ -29,6 +29,7 @@ function catProg(c){var l=list(c),done=0;l.forEach(function(d){if(cnt(c,d.id)>=d
 function nm(){return (S.name||'').trim()}
 function greet(){return nm()?'السلام عليكم يا '+nm():'السلام عليكم'}
 function toast(t){var e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){e.className=''},6000)}
+function byId(id){id=+id;for(var i=0;i<DH.length;i++)if(DH[i].id===id)return DH[i]}
 function catById(id){return id==='fav'?{id:'fav',n:'المفضلة',d:'أذكارك المحفوظة'}:CATS.filter(function(c){return c.id===id})[0]}
 /* ---- prayer times ---- */
 var PN=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
@@ -311,7 +312,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٩ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٠ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -450,9 +451,9 @@ function bind(){
  });
  var tz=document.querySelector('.scr.rd');if(tz&&view.t==='read')tz.onclick=function(e){if(Date.now()-lastSwipe<500)return;if(e.target.closest&&e.target.closest('button'))return;tap()};
  document.querySelectorAll('[data-fc]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var id=b.dataset.fc,i=(S.fc||[]).indexOf(id);if(i<0)S.fc.push(id);else S.fc.splice(i,1);save();render()}});
- document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var d=DH[+b.dataset.open],c=d.c[0],l=list(c),i=0;for(;i<l.length;i++)if(l[i].id===d.id)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
+ document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var d=byId(b.dataset.open),c=d.c[0],l=list(c),i=0;for(;i<l.length;i++)if(l[i].id===d.id)break;view={t:'read',id:c,i:i>=l.length?0:i};render()}});
  document.querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var id=+b.dataset.fav;S.fav[id]=!S.fav[id];if(!S.fav[id])delete S.fav[id];save();render()}});
- document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){openShare(DH[+b.dataset.share])}});
+ document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){openShare(byId(b.dataset.share))}});
  var tb=document.querySelector('[data-tas]');if(tb)tb.onclick=function(e){e.stopPropagation();tasTap()};
  var tr=document.querySelector('[data-tasr]');if(tr)tr.onclick=function(){S.tas=0;save();render()};
  document.querySelectorAll('[data-tt]').forEach(function(b){b.onclick=function(){S.tt=+b.dataset.tt;save();render()}});
