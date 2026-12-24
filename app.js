@@ -306,16 +306,18 @@ function setView(){var iv=S.iv;
  '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+timeRow('m','الوقت','clock',S.m.auto!==false,S.m.t)+row('sunset','أذكار المساء',sw('e.on',S.e.on))+timeRow('e','الوقت','clock',S.e.auto!==false,S.e.t)+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
  '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div><p class="note" id="ivs">'+ivStatus()+'</p>'+
  '<div class="sec">الإشعارات</div><div class="list st"><label><span class="l"><span class="ib">'+IC('bell',18)+'</span>الحالة</span><span id="pstate" style="font-size:12px;line-height:1.5;max-width:58%;text-align:left;color:var(--mut)">'+pushStateTxt()+'</span></label><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b><span id="tst">بيبعت إشعار حقيقي من السيرفر للتليفون ده</span></div></button></div>'+
- '<p class="note">الإشعارات بتوصل والتطبيق مفتوح. على الآيفون، أضف التطبيق للشاشة الرئيسية الأول.</p>'+
+ '<p class="note">الإشعارات بتوصلك من السيرفر حتى والتطبيق مقفول، لما تفعّل «إشعارات في الخلفية» تحت. على الآيفون لازم تكون مضيف التطبيق للشاشة الرئيسية.</p>'+
  bgSec()+
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٨ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٩ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
- return h+' التذكير بيشتغل والتطبيق مفتوح وعلى الشاشة بس، لأن آيفون بيوقف الصفحات المقفولة أو في الخلفية. شغّل "إبقاء الشاشة مفتوحة" لو هتسيبه شغال.'}
+ var P=window.AdhkarPush;
+ if(P&&P.active())return h+' الإشعارات مفعّلة، فالتذكير بيوصلك من السيرفر حتى والتطبيق مقفول.';
+ return h+' الإشعارات في الخلفية مش مفعّلة — فعّلها من تحت عشان التذكير يوصلك والتطبيق مقفول.'}
 function permTxt(){if(!('Notification' in window))return 'غير متاحة هنا، أضف التطبيق للشاشة الرئيسية';return {granted:'مفعّلة',denied:'مرفوضة، فعّلها من إعدادات الآيفون',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
@@ -458,7 +460,7 @@ function bind(){
  var cm=document.querySelector('[data-ctrm]');if(cm)cm.onclick=function(e){e.stopPropagation();tasTap()};
  document.querySelectorAll('[data-goal]').forEach(function(b){b.onclick=function(){getC(S.tm).g=+b.dataset.goal;save();render()}});
  var cr=document.querySelector('[data-ctrr]');if(cr)cr.onclick=function(){getC(cr.dataset.ctrr).n=0;save();render()};
- document.querySelectorAll('[data-city]').forEach(function(s){s.onchange=function(){S.city=s.value;save();render()}});
+ document.querySelectorAll('[data-city]').forEach(function(s){s.onchange=function(){S.city=s.value;save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}});
  document.querySelectorAll('[data-theme]').forEach(function(s){s.onchange=function(){S.theme=s.value;save();render()}});
  document.querySelectorAll('[data-k]').forEach(function(i){i.onchange=i.oninput=function(){var p=i.dataset.k.split('.'),v=i.type==='checkbox'?i.checked:(i.type==='range'||i.tagName==='SELECT'?+i.value:i.value);
   if(p.length===2)S[p[0]][p[1]]=v;else S[p[0]]=v;if(p[0]==='iv')S.next=0;
@@ -532,6 +534,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{var n=JSON.parse(e.newValue);Object.keys(n).forEach(function(k){S[k]=n[k]})}catch(x){}}});
 window.__adhkar={tick:tick,S:S,notify:notify,pushCfg:pushCfg};
 render();tick();
-try{if(window.AdhkarPush){AdhkarPush.recover(pushCfg());if(AdhkarPush.active())AdhkarPush.sync(pushCfg())}}catch(e){}
+try{if(window.AdhkarPush){AdhkarPush.recover(pushCfg());if(AdhkarPush.active())AdhkarPush.sync(pushCfg());document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;try{if(AdhkarPush.active())AdhkarPush.sync(pushCfg())}catch(e){}})}}catch(e){}
 
 })();

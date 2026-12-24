@@ -6,7 +6,9 @@ import { validate, runCron } from '../src/index.js';
 const t = Date.UTC(2026, 11, 23, 6, 0); // 08:00 Cairo (UTC+2 in December)
 const items = [{ idx: 'm1', t: '08:00', done_day: '' }];
 assert.equal(dueCustom(items, t, 'Africa/Cairo').item.idx, 'm1');
-assert.equal(dueCustom(items, Date.UTC(2026, 11, 23, 6, 1), 'Africa/Cairo'), null); // 08:01, not its minute
+assert.equal(dueCustom(items, Date.UTC(2026, 11, 23, 6, 1), 'Africa/Cairo').item.idx, 'm1'); // 08:01, a late cron run still sends
+assert.equal(dueCustom(items, Date.UTC(2026, 11, 23, 6, 15), 'Africa/Cairo').item.idx, 'm1'); // 08:15, last minute of the window
+assert.equal(dueCustom(items, Date.UTC(2026, 11, 23, 6, 16), 'Africa/Cairo'), null); // 08:16, window closed
 assert.equal(dueCustom([{ ...items[0], done_day: '2026-12-23' }], t, 'Africa/Cairo'), null); // already sent today
 assert.equal(dueCustom([{ ...items[0], done_day: '2026-12-22' }], t, 'Africa/Cairo').item.idx, 'm1'); // sent yesterday
 assert.equal(dueCustom([], t, 'Africa/Cairo'), null);

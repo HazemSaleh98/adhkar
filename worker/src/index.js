@@ -126,74 +126,102 @@ const dayIndex = (day) => { const [y, m, d] = String(day).split('-').map(Number)
 const MAX_FAIL = 10, STALE_MS = 30 * 864e5;
 // Free plan allows 10 ms CPU per run (~3 ms per push): cap pushes per run, the rest stay due and go next minute.
 const MAX_PER_RUN = 2;
+// A failed push retries in a few minutes instead of after the whole interval: one bad moment must
+// not cost half an hour of reminders.
+const retryAt = (r, now) => (r.interval > 0 ? now - r.interval * 60000 + Math.min(r.interval, 5) * 60000 : now);
+// Everything this row is due for, from the row plus the sun for its own day.
+function subState(r, now) {
+  let morning = r.morning, evening = r.evening, sahoor = r.sahoor, iftar = r.iftar, ashr = r.ashr;
+  // Rows created before morning/evening existed keep their two daily times from the legacy `fixed` list.
+  if (!morning && !evening) { try { const f = JSON.parse(r.fixed || '[]'); if (Array.isArray(f)) { morning = f[0] || null; evening = f[1] || null; } } catch { /* ignore */ } }
+  // With a place on file, the reminder times come from the sun for this very day: Fajr+15 for the
+  // morning adhkar, Maghrib for the evening one. The fasting reminders are only moved when the app
+  // asked for them (it sends them in Rajab..Ramadan and null the rest of the year), so no stray
+  // sahoor/iftar/last-ten-nights pushes in June.
+  if (r.lat != null && r.lon != null) {
+    try {
+      const lp = localParts(now, r.tz || 'Africa/Cairo');
+      const t = calc(lp.y, lp.mo, lp.d, r.lat, r.lon, r.tz || 'Africa/Cairo', r.method || 'egypt').t;
+      const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+      // Only move a reminder that is switched on: a null time means he turned it off, and a
+      // location on file must never switch it back on for him.
+      if (morning && !r.mman) morning = hm(t.fajr + 15 + (r.moff || 0));
+      if (evening && !r.eman) evening = hm(t.maghrib + (r.eoff || 0));
+      if (r.sahoor) sahoor = hm(t.fajr - 30);
+      if (r.iftar) iftar = hm(t.maghrib - 10);
+      if (r.ashr) ashr = hm(t.isha);
+    } catch { /* keep the stored times */ }
+  }
+  return { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, sahoor, iftar, ashr,
+    done_m: r.done_m || '', done_e: r.done_e || '', done_s: r.done_s || '', done_i: r.done_i || '', done_a: r.done_a || '',
+    sent_m: r.sent_m || '', sent_e: r.sent_e || '', sent_s: r.sent_s || '', sent_i: r.sent_i || '', sent_a: r.sent_a || '',
+    last_sent_ms: r.last_sent_ms };
+}
 export async function runCron(env, now = Date.now(), send = sendPush) {
   const { results } = await env.DB.prepare('SELECT * FROM subs').all();
   const { results: crows } = await env.DB.prepare('SELECT * FROM custom').all();
   const bySub = new Map();
   for (const c of crows || []) { if (!bySub.has(c.sub_id)) bySub.set(c.sub_id, []); bySub.get(c.sub_id).push(c); }
-  let sent = 0, attempts = 0;
-  for (const r of results) {
+  const live = [];
+  for (const r of results || []) {
     if (r.fail >= MAX_FAIL || now - r.last_ok_ms > STALE_MS) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); continue; }
-    // The dhikr the user wrote for this minute wins over the generic reminders.
-    const dc = dueCustom(bySub.get(r.id), now, r.tz);
-    if (dc) {
-      if (attempts >= MAX_PER_RUN) break;
-      attempts++;
-      let cst = 0;
-      const di = dayIndex(dc.day);
-      try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: CUSTOM_BODIES[di % CUSTOM_BODIES.length], tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day }, env); } catch { cst = 0; }
-      if (cst === 404 || cst === 410) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); }
-      else if (cst >= 200 && cst < 300) { sent++; await env.DB.prepare('UPDATE custom SET done_day=? WHERE sub_id=? AND idx=?').bind(dc.day, r.id, dc.item.idx).run(); await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
-      else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(now, r.id).run();
-      continue;
-    }
-    // Rows created before morning/evening existed keep their two daily times from the legacy `fixed` list.
-    let morning = r.morning, evening = r.evening;
-    if (!morning && !evening) { try { const f = JSON.parse(r.fixed || '[]'); if (Array.isArray(f)) { morning = f[0] || null; evening = f[1] || null; } } catch { /* ignore */ } }
-    // With a place on file, the reminder times come from the sun for this very day: Fajr+15 for the
-    // morning adhkar, Maghrib for the evening one, Isha for the last ten nights. The stored clock
-    // times are only a fallback for rows that never sent a location.
-    if (r.lat != null && r.lon != null) {
-      try {
+    live.push({ r, s: subState(r, now) });
+  }
+  let sent = 0, attempts = 0;
+  // Two passes: the reminders tied to a clock time today go first, because they have a deadline and
+  // a full run must never spend its whole budget on the every-N-minutes dhikr while one waits.
+  for (const pass of ['fixed', 'interval']) {
+    for (const item of live) {
+      if (attempts >= MAX_PER_RUN) return sent;
+      const r = item.r, s = item.s;
+      if (pass === 'fixed') {
+        // The dhikr the user wrote for this minute wins over the generic reminders.
+        const dc = dueCustom(bySub.get(r.id), now, r.tz);
+        if (dc) {
+          attempts++;
+          let cst = 0;
+          const di = dayIndex(dc.day);
+          try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: CUSTOM_BODIES[di % CUSTOM_BODIES.length], tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day }, env); } catch { cst = 0; }
+          if (cst === 404 || cst === 410) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); }
+          else if (cst >= 200 && cst < 300) { sent++; s.last_sent_ms = now; await env.DB.prepare('UPDATE custom SET done_day=? WHERE sub_id=? AND idx=?').bind(dc.day, r.id, dc.item.idx).run(); await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
+          else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(retryAt(r, now), r.id).run();
+          continue;
+        }
+      }
+      const d = isDue(s, now); if (!d.due) continue;
+      if ((pass === 'fixed') !== (d.kind !== 'interval')) continue;
+      // Never let the every-N-minutes dhikr land right before a fixed reminder: he would get two
+      // notifications for the same thing a minute apart.
+      if (d.kind === 'interval') {
         const lp = localParts(now, r.tz || 'Africa/Cairo');
-        const t = calc(lp.y, lp.mo, lp.d, r.lat, r.lon, r.tz || 'Africa/Cairo', r.method || 'egypt').t;
-        const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-        if (!r.mman) morning = hm(t.fajr + 15 + (r.moff || 0));
-        if (!r.eman) evening = hm(t.maghrib + (r.eoff || 0));
-        sahoor = hm(t.fajr - 30);
-        iftar = hm(t.maghrib - 10);
-        ashr = hm(t.isha);
-      } catch { /* keep the stored times */ }
+        const clash = [s.morning, s.evening, s.sahoor, s.iftar, s.ashr].some((t) => {
+          if (!t) return false;
+          const [h, mi] = String(t).split(':').map(Number);
+          const diff = h * 60 + mi - lp.min;
+          return diff >= 0 && diff <= 5;
+        });
+        if (clash) continue;
+      }
+      attempts++;
+      const payload = (d.kind === 'fixed' || d.kind === 'fast')
+        ? { title: DAILY[d.period].title, body: DAILY[d.period].body, tag: 'adhkar-' + d.period + '-' + d.day }
+        : { title: TITLES[(Math.floor(now / 60000) * 7 + Math.floor(now / 3600000)) % TITLES.length], body: PHRASES[Math.floor(now / 60000) % PHRASES.length], tag: 'adhkar-i-' + Math.floor(now / 60000) };
+      let st = 0;
+      try { st = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, payload, env); } catch { st = 0; }
+      if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run();
+      else if (st >= 200 && st < 300) {
+        sent++;
+        if (d.kind === 'fixed' || d.kind === 'fast') {
+          const col = 'sent_' + d.period;
+          const doneCol = d.kind === 'fast' ? (d.period === 's' ? 'done_s' : d.period === 'i' ? 'done_i' : 'done_a') : null;
+          s[col] = d.day; s.last_sent_ms = now;
+          if (doneCol) await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0,' + col + '=?,' + doneCol + '=? WHERE id=?').bind(now, now, d.day, d.day, r.id).run();
+          else await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0,' + col + '=? WHERE id=?').bind(now, now, d.day, r.id).run();
+        } else { s.last_sent_ms = now; await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
+      } else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(retryAt(r, now), r.id).run();
     }
-    const s = { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, done_m: r.done_m || '', done_e: r.done_e || '',
-      sahoor: r.sahoor, iftar: r.iftar, ashr: r.ashr, done_s: r.done_s || '', done_i: r.done_i || '', done_a: r.done_a || '', last_sent_ms: r.last_sent_ms };
-    const d = isDue(s, now); if (!d.due) continue;
-    // Never let the every-N-minutes dhikr land right before a fixed reminder: he would get two
-    // notifications for the same thing a minute apart.
-    if (d.kind === 'interval') {
-      const lp = localParts(now, r.tz || 'Africa/Cairo');
-      const clash = [morning, evening, sahoor, iftar, ashr].some((t) => {
-        if (!t) return false;
-        const [h, mi] = String(t).split(':').map(Number);
-        const diff = h * 60 + mi - lp.min;
-        return diff >= 0 && diff <= 5;
-      });
-      if (clash) continue;
-    }
-    if (attempts >= MAX_PER_RUN) break;
-    attempts++;
-    const payload = (d.kind === 'fixed' || d.kind === 'fast')
-      ? { title: DAILY[d.period].title, body: DAILY[d.period].body, tag: 'adhkar-' + d.period + '-' + d.day }
-      : { title: TITLES[(Math.floor(now / 60000) * 7 + Math.floor(now / 3600000)) % TITLES.length], body: PHRASES[Math.floor(now / 60000) % PHRASES.length], tag: 'adhkar-i-' + Math.floor(now / 60000) };
-    let st = 0;
-    try { st = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, payload, env); } catch { st = 0; }
-    if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run();
-    else if (st >= 200 && st < 300) { sent++;
-      const col = d.kind === 'fast' ? (d.period === 's' ? 'done_s' : d.period === 'i' ? 'done_i' : 'done_a') : null;
-      if (col) await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0,' + col + '=? WHERE id=?').bind(now, now, d.day, r.id).run();
-      else await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
-    else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(now, r.id).run();
   }
   return sent;
 }
+
 export default { fetch: (req, env) => handle(req, env), scheduled: (e, env, ctx) => ctx.waitUntil(runCron(env)) };

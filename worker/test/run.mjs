@@ -40,3 +40,11 @@ assert(!isDue({ ...s, done_m: '2026-11-26' }, Date.UTC(2026, 10, 26, 3, 30)).due
 assert(isDue({ ...s, done_m: '2026-11-25' }, Date.UTC(2026, 10, 26, 3, 30)).due); // done yesterday: still due
 assert(!isDue({ ...s, morning: null, evening: null }, Date.UTC(2026, 10, 26, 3, 30)).due); // reminders off
 console.log('PASS schedule: window, interval, morning/evening once a day, skipped when done, timezone');
+// a late cron run still sends the day's reminder, and the sent flag stops a second copy
+const late = Date.UTC(2026, 10, 26, 3, 40); // 05:40 Cairo, morning is 05:30
+assert(isDue(s, late).due);
+assert(!isDue({ ...s, sent_m: '2026-11-26' }, late).due);
+assert(!isDue(s, Date.UTC(2026, 10, 26, 3, 46)).due); // 05:46 Cairo, past the 15-minute window
+assert(!isDue({ ...s, done_m: '2026-11-26' }, late).due); // that adhkar is already finished today
+console.log('PASS fixed reminder survives a late run, still only once a day');
+

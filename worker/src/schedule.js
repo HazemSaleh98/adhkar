@@ -5,17 +5,21 @@ export function localParts(nowMs, tz) {
   return { day: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute, y: +o.year, mo: +o.month, d: +o.day };
 }
 const toMin = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
+// A reminder tied to a clock time may go out this many minutes after its time. The cron run can be
+// a few seconds late, or one minute can be skipped entirely; without a window that costs the whole
+// day's reminder, which is what happened to the evening adhkar. `sent_*` stops a second copy.
+export const GRACE = 15;
 // s: {tz, interval (min, >=1), from:'HH:MM', to:'HH:MM', morning:'HH:MM'|null, evening:'HH:MM'|null,
-//     done_m:'YYYY-MM-DD'|'', done_e:'YYYY-MM-DD'|'', last_sent_ms}
-// Morning/evening fire once a day at their minute, and not at all once that period's adhkar is done today.
+//     done_m/done_e: local day the adhkar was finished, sent_m/sent_e: local day it was already pushed,
+//     done_s/done_i/done_a + sent_s/sent_i/sent_a for the fasting reminders, last_sent_ms}
 export function isDue(s, nowMs) {
   const { day, min } = localParts(nowMs, s.tz || 'Africa/Cairo');
-  if (s.morning && min === toMin(s.morning) && s.done_m !== day) return { due: true, kind: 'fixed', period: 'm', day };
-  if (s.evening && min === toMin(s.evening) && s.done_e !== day) return { due: true, kind: 'fixed', period: 'e', day };
-  // Fasting-day reminders: sahoor before Fajr, iftar before Maghrib, and the last ten nights.
-  if (s.sahoor && min === toMin(s.sahoor) && s.done_s !== day) return { due: true, kind: 'fast', period: 's', day };
-  if (s.iftar && min === toMin(s.iftar) && s.done_i !== day) return { due: true, kind: 'fast', period: 'i', day };
-  if (s.ashr && min === toMin(s.ashr) && s.done_a !== day) return { due: true, kind: 'fast', period: 'a', day };
+  const hit = (t) => { const a = toMin(t); return min >= a && min <= a + GRACE; };
+  if (s.morning && s.sent_m !== day && s.done_m !== day && hit(s.morning)) return { due: true, kind: 'fixed', period: 'm', day };
+  if (s.evening && s.sent_e !== day && s.done_e !== day && hit(s.evening)) return { due: true, kind: 'fixed', period: 'e', day };
+  if (s.sahoor && s.sent_s !== day && s.done_s !== day && hit(s.sahoor)) return { due: true, kind: 'fast', period: 's', day };
+  if (s.iftar && s.sent_i !== day && s.done_i !== day && hit(s.iftar)) return { due: true, kind: 'fast', period: 'i', day };
+  if (s.ashr && s.sent_a !== day && s.done_a !== day && hit(s.ashr)) return { due: true, kind: 'fast', period: 'a', day };
   if (s.interval > 0) {
     const a = toMin(s.from || '00:00'), b = toMin(s.to || '23:59');
     const inWin = a <= b ? min >= a && min <= b : min >= a || min <= b;
@@ -29,6 +33,6 @@ export function isDue(s, nowMs) {
 export function dueCustom(items, nowMs, tz) {
   if (!items || !items.length) return null;
   const { day, min } = localParts(nowMs, tz || 'Africa/Cairo');
-  for (const it of items) if (it && it.t && toMin(it.t) === min && it.done_day !== day) return { item: it, day };
+  for (const it of items) if (it && it.t) { const a = toMin(it.t); if (min >= a && min <= a + GRACE && it.done_day !== day) return { item: it, day }; }
   return null;
 }

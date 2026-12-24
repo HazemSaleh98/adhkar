@@ -8,7 +8,7 @@ function put(v){if(v)localStorage.setItem(K,JSON.stringify(v));else localStorage
 function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function supported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function standalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)}
-function post(path,body){return fetch(PUSH_API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})}
+function post(path,body){return fetch(PUSH_API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),keepalive:true})}
 function available(){return !!PUSH_API}
 function active(){return !!st()&&('Notification' in window)&&Notification.permission==='granted'}
 // cfg: {tz,interval,from,to,fixed:[]}. Must be called from a tap.
@@ -37,24 +37,33 @@ async function disable(){
   if(del)put(null);
   return {ok:del};
 }
-var tm=0;
-// Keep the server's copy of this phone in step with the app: new reminder times, a rotated push
-// endpoint, and whether today's adhkar is already finished. If the phone lost its subscription,
-// subscribe again; if the server forgot this phone, register it again.
-function sync(cfg){
-  var s=st();if(!s||!PUSH_API)return;clearTimeout(tm);
-  tm=setTimeout(async function(){
+// Keep the server's copy of this phone in step with the app the moment a setting changes: new
+// reminder times, a rotated push endpoint, and whether today's adhkar is already finished. No
+// debounce and no waiting for the next launch — a change he makes now is live now. If the phone
+// lost its subscription, subscribe again; if the server forgot this phone, register it again.
+function send(cfg){
+  var s=st();if(!s||!PUSH_API)return Promise.resolve(false);
+  return (async function(){
     try{
       var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
       if(!sub){
-        if(!('Notification' in window)||Notification.permission!=='granted')return;
+        if(!('Notification' in window)||Notification.permission!=='granted')return false;
         var k=(await (await fetch(PUSH_API+'/vapid-public')).json()).key;
         sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)});
       }
       var r=await post('/subscribe',{id:s.id,token:s.token,subscription:sub.toJSON(),settings:cfg});
-      if(r.status===404){put(null);await enable(cfg)}
-    }catch(e){}
-  },1500);
+      if(r.status===404){put(null);await enable(cfg);return true}
+      return !!r.ok;
+    }catch(e){return false}
+  })();
+}
+function sync(cfg){
+  if(!st()||!PUSH_API)return;
+  send(cfg).then(function(ok){
+    // A network blip must not leave the server on the old setting: try once more, then let the
+    // next change or the next launch put it right.
+    if(!ok)setTimeout(function(){send(cfg)},4000);
+  });
 }
 // A real push to this phone from the server, so the app can tell a phone problem from a server one.
 async function test(){

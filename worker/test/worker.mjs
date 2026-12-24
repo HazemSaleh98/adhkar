@@ -85,11 +85,21 @@ assert.equal(got[1].title, '\u{1F319} أذكار المساء'); assert.equal(go
 console.log('PASS daily reminders: morning and evening copy sent once each at their minute');
 await ck(await post('/subscribe', { id: d1.id, token: d1.token, subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05', done: { m: true, e: false } } }), 200);
 assert.equal(await runCron(env, tm + 864e5, async () => { throw new Error('morning was done, must not send'); }), 0);
-assert.equal(sq.prepare('SELECT done_m FROM subs').get().done_m, '2026-12-23');
+assert.equal(sq.prepare('SELECT done_m FROM subs').get().done_m, new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())); // the app marked today's morning as done
 console.log('PASS a finished period sends nothing that day');
 await ck(await post('/subscribe', { id: d1.id, token: d1.token, subscription: sub('d1'), settings: { morning: '05:40', evening: '15:05' } }), 200);
 assert.equal(await runCron(env, tm + 2 * 864e5, async () => 201), 1);
 console.log('PASS the next day it sends again');
+// fasting reminders only exist when the app asks for them: a location alone must not invent them
+sq.exec('DELETE FROM subs');
+const f1 = await ck(await post('/subscribe', { subscription: sub('f1'), settings: { lat: 30.0444, lon: 31.2357, method: 'egypt' } }), 200);
+let stray = 0;
+for (let m = 0; m < 1440; m++) stray += await runCron(env, Date.UTC(2026, 11, 23, 0, 0) + m * 60000, async () => 201);
+assert.equal(stray, 0); console.log('PASS no sahoor/iftar/last-ten-nights pushes outside Ramadan');
+await ck(await post('/subscribe', { id: f1.id, token: f1.token, subscription: sub('f1'), settings: { lat: 30.0444, lon: 31.2357, method: 'egypt', sahoor: '04:45' } }), 200);
+let ramadan = 0;
+for (let m = 0; m < 1440; m++) ramadan += await runCron(env, Date.UTC(2026, 11, 23, 0, 0) + m * 60000, async () => 201);
+assert.equal(ramadan, 1); console.log('PASS sahoor still fires once a day in Ramadan, at the sun time');
 // rows from before morning/evening existed keep working from the legacy fixed list
 sq.exec('DELETE FROM subs');
 sq.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,fixed,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?)').run('legacyid123456789012', 'h', 'https://web.push.apple.com/legacy', P, A, 'Africa/Cairo', '["05:30","17:00"]', Date.now(), Date.now());
