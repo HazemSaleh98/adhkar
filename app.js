@@ -3,7 +3,7 @@ var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30'},e:{on:true,t:'17:00'},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
+ return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 /* themes shipped in v51: night-gold is the default the app opens with */
 var THEMES=[['t1','ليل وذهبي'],['t2','كريمي وبنّي'],['t3','أزرق ليلي'],['t4','فضي'],['t5','نبيتي'],['t6','فيروزي'],['t7','بنفسجي'],['t8','زيتوني']];
@@ -271,13 +271,21 @@ function readView(){var l=list(view.id),c=catById(view.id);
  '<div class="dock"><button class="cb nv" data-nav="-1" '+(view.i<=0?'disabled':'')+'>'+IC('next',22)+'</button><button class="ctr'+(done?' dn':'')+'" data-ctr="1">'+ring(132,6,f,'var(--acc2)','var(--line)')+'<span class="n"><b>'+(done?IC('check',34):an(n))+'</b><small>'+(d.k>1?'من '+an(d.k):'مرة')+'</small></span></button><button class="cb nv" data-nav="1" '+(view.i>=l.length?'disabled':'')+'>'+IC('chev',22)+'</button></div></div>'}
 function row(ic,t,ctl){return '<label><span class="l"><span class="ib">'+IC(ic,18)+'</span>'+t+'</span>'+ctl+'</label>'}
 function sw(k,v){return '<input type="checkbox" class="sw" data-k="'+k+'" '+(v?'checked':'')+'>'}
+/* 17:01 -> ٥:٠١ م · 05:30 -> ٥:٣٠ ص */
+function arTime(hm){var q=String(hm||'00:00').split(':'),h=+q[0]||0,mi=+q[1]||0,suf=h<12?'ص':'م',h12=h%12;if(!h12)h12=12;return an(h12)+':'+an(p2(mi))+' '+suf}
+function timeRow(k,label,ic,auto,val){
+ return '<div class="srow"><span class="l"><span class="ib">'+IC(ic,18)+'</span>'+label+'</span>'+
+  '<span class="tctl"><span class="twrap"><span class="tbtn">'+arTime(val)+'</span><input type="time" class="tinp" data-k="'+k+'.t" value="'+val+'"></span>'+
+  (auto?'<span class="tbadge">تلقائي</span>':'<button class="tauto" data-auto="'+k+'">رجّع التلقائي</button>')+
+  '</span></div>'}
 function hhmm(x){x=((Math.round(x)%1440)+1440)%1440;return p2(Math.floor(x/60))+':'+p2(x%60)}
 /* Background reminders: one at morning adhkar time (15 min after Fajr) and one at evening adhkar
    time (15 min after Asr), each once a day, and skipped for a period already finished today. */
 function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),c=city();
  var hh=hijri(devNow()),fast=(hh.m===7||hh.m===8||hh.m===9),ashr=(hh.m===9&&hh.d>=21);
  return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),interval:0,from:S.iv.from,to:S.iv.to,
-  morning:S.m.on?hhmm(P.t.fajr+15):null,evening:S.e.on?hhmm(P.t.maghrib):null,
+  morning:S.m.on?(S.m.auto===false?S.m.t:hhmm(P.t.fajr+15)):null,evening:S.e.on?(S.e.auto===false?S.e.t:hhmm(P.t.maghrib)):null,
+  mman:S.m.auto===false,eman:S.e.auto===false,
   sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?hhmm(P.t.isha):null,
   lat:c[2],lon:c[3],method:c[5],moff:0,eoff:0,
   done:{m:mp.n>0&&mp.done>=mp.n,e:ep.n>0&&ep.done>=ep.n},
@@ -295,7 +303,7 @@ function pushStateTxt(){var P=window.AdhkarPush;if(!P)return 'مش متاحة';
  return m[st]||m.inactive}
 function setView(){var iv=S.iv;
  return '<h1 class="h1">الإعدادات</h1><p class="sub" style="margin-bottom:20px">التذكيرات والمظهر</p>'+
- '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+row('clock','الوقت','<input type="time" data-k="m.t" value="'+S.m.t+'">')+row('sunset','أذكار المساء',sw('e.on',S.e.on))+row('clock','الوقت','<input type="time" data-k="e.t" value="'+S.e.t+'">')+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
+ '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+timeRow('m','الوقت','clock',S.m.auto!==false,S.m.t)+row('sunset','أذكار المساء',sw('e.on',S.e.on))+timeRow('e','الوقت','clock',S.e.auto!==false,S.e.t)+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
  '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div><p class="note" id="ivs">'+ivStatus()+'</p>'+
  '<div class="sec">الإشعارات</div><div class="list st"><label><span class="l"><span class="ib">'+IC('bell',18)+'</span>الحالة</span><span id="pstate" style="font-size:12px;line-height:1.5;max-width:58%;text-align:left;color:var(--mut)">'+pushStateTxt()+'</span></label><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b><span id="tst">بيبعت إشعار حقيقي من السيرفر للتليفون ده</span></div></button></div>'+
  '<p class="note">الإشعارات بتوصل والتطبيق مفتوح. على الآيفون، أضف التطبيق للشاشة الرئيسية الأول.</p>'+
@@ -303,7 +311,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٦ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٧ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -453,7 +461,11 @@ function bind(){
  document.querySelectorAll('[data-city]').forEach(function(s){s.onchange=function(){S.city=s.value;save();render()}});
  document.querySelectorAll('[data-theme]').forEach(function(s){s.onchange=function(){S.theme=s.value;save();render()}});
  document.querySelectorAll('[data-k]').forEach(function(i){i.onchange=i.oninput=function(){var p=i.dataset.k.split('.'),v=i.type==='checkbox'?i.checked:(i.type==='range'||i.tagName==='SELECT'?+i.value:i.value);
-  if(p.length===2)S[p[0]][p[1]]=v;else S[p[0]]=v;if(p[0]==='iv')S.next=0;save();if(window.AdhkarPush&&p[0] in {m:1,e:1,iv:1})AdhkarPush.sync(pushCfg());if(i.type==='range'){document.documentElement.style.setProperty('--fs',S.fs+'px')}else if(p[0]==='dark')render()}});
+  if(p.length===2)S[p[0]][p[1]]=v;else S[p[0]]=v;if(p[0]==='iv')S.next=0;
+  /* a time he set by hand wins and stays: the daily prayer-time refresh leaves it alone */
+  if(p[0]==='m'||p[0]==='e'){if(p[1]==='t')S[p[0]].auto=false;save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}return}
+  save();if(window.AdhkarPush&&p[0] in {m:1,e:1,iv:1})AdhkarPush.sync(pushCfg());if(i.type==='range'){document.documentElement.style.setProperty('--fs',S.fs+'px')}else if(p[0]==='dark')render()}});
+ document.querySelectorAll('[data-auto]').forEach(function(b){b.onclick=function(){var k=b.dataset.auto,P=ptoday();S[k].auto=true;S[k].t=(k==='m')?hhmm(P.t.fajr+15):hhmm(P.t.maghrib);save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}toast('رجع للتلقائي')}});
  var pm=document.querySelector('[data-perm]');if(pm)pm.onclick=function(){if(!('Notification' in window)){toast('أضف التطبيق للشاشة الرئيسية الأول');return}Notification.requestPermission().then(function(){var e=$('#pst');if(e)e.textContent=permTxt()})};
  var bg=document.querySelector('[data-bgp]');if(bg)bg.onclick=function(){var P=window.AdhkarPush;if(!P||!P.available())return;var go=P.active()?P.disable():P.enable(pushCfg());go.then(function(r){var m={install:'أضف التطبيق للشاشة الرئيسية وافتحه منها الأول',denied:'الإشعارات مرفوضة، فعّلها من إعدادات الآيفون',server:'السيرفر مش متاح دلوقتي، جرّب بعدين',error:'حصل خطأ، جرّب تاني',unsupported:'المتصفح ده مش بيدعم الإشعارات'};if(r&&r.ok)toast(P.active()?'تم تفعيل الإشعارات':'تم الإلغاء وحذف بياناتك من السيرفر');else toast((r&&m[r.why])||'ماتمش، جرّب تاني');render()})};
  var ts=document.querySelector('[data-test]');if(ts)ts.onclick=function(){
@@ -500,7 +512,7 @@ function notify(title,body,force){if(nm())title=title+' يا '+nm();chime();if(n
 function mins(t){var p=t.split(':');return +p[0]*60+ +p[1]}
 function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=today(),due=[];
  // Morning and evening adhkar follow the sun: Fajr+15 and Maghrib, recomputed when the day turns.
- try{if(S.td!==k){var P0=ptoday();S.td=k;S.m.t=hhmm(P0.t.fajr+15);S.e.t=hhmm(P0.t.maghrib);save()}}catch(e){}
+ try{if(S.td!==k){var P0=ptoday();S.td=k;if(S.m.auto!==false)S.m.t=hhmm(P0.t.fajr+15);if(S.e.auto!==false)S.e.t=hhmm(P0.t.maghrib);save()}}catch(e){}
  if(!S.fired[k]){S.fired={};S.fired[k]={}}
  [['m','أذكار الصباح','حان وقت أذكار الصباح 🌅'],['e','أذكار المساء','حان وقت أذكار المساء 🌇']].forEach(function(x){var c=S[x[0]];
   if(c.on&&!S.fired[k][x[0]]&&m>=mins(c.t)&&m<mins(c.t)+180){S.fired[k][x[0]]=1;due.push({at:mins(c.t),t:x[1],b:x[2]})}});

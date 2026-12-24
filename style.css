@@ -622,3 +622,16 @@ body.dark .hdy-d i:not(.on){background:var(--track)}
 .season.t-shaban{--orn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='white' stroke-width='1.2'><circle cx='32' cy='32' r='16'/><circle cx='0' cy='0' r='16'/><circle cx='64' cy='0' r='16'/><circle cx='0' cy='64' r='16'/><circle cx='64' cy='64' r='16'/></g></svg>")}
 .season.t-ramadan{--orn:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='white' stroke-width='1.2'><path d='M36 4v6'/><path d='M28 14h16l-2 5H30z'/><path d='M26 22h20v14a10 10 0 0 1-20 0z'/><path d='M36 46v6'/><path d='M30 52h12'/></g></svg>")}
 .season .sorn{background-image:none!important;background-color:var(--acc);opacity:.12;-webkit-mask-image:var(--orn);mask-image:var(--orn);-webkit-mask-repeat:repeat;mask-repeat:repeat;-webkit-mask-size:64px 64px;mask-size:64px 64px}
+
+/* ===== v57: the reminder time row speaks Arabic and says whether it is automatic ===== */
+.srow{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15.5px;gap:12px;min-height:54px}
+.srow:last-child{border:0}
+.srow .l{display:flex;align-items:center;gap:12px}
+.srow .l .ib{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tint);color:var(--acc);flex:none}
+.srow .l .ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tctl{display:flex;align-items:center;gap:8px;flex:none}
+.twrap{position:relative;display:inline-flex}
+.tbtn{background:var(--tint);color:var(--ink);font:inherit;font-size:13.5px;font-weight:500;padding:8px 13px;border-radius:12px;white-space:nowrap}
+.tinp{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;font-size:16px;margin:0;padding:0}
+.tauto{border:0;background:var(--tint);color:var(--acc);font:inherit;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:10px;white-space:nowrap}
+.tbadge{font-size:11px;color:var(--mut);background:var(--line);padding:5px 9px;border-radius:10px;white-space:nowrap}
