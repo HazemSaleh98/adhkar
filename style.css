@@ -535,3 +535,84 @@ body.t6{--bg:#ecf6f7;--bg2:#e0eff1;--card:#fbfeff;--ink:#0b3138;--mut:#4b6b71;--
  --bn1:#0a3540;--bn2:#0f5b6b;--bn3:#14798c;--bnw:#c9eef4;--pl1:#f0e0c6;--pl2:#d6bd97;--plt:#3a2a14;--btn1:#0f6f7d;--btn2:#0b5865;--btnt:#ffffff}
 body.dark.t6{--bg:#04100f;--bg2:#081a19;--card:#0e2a2d;--ink:#e3f4f6;--mut:#90b2b7;--acc:#4fc9d8;--acc2:#35a9b8;--gold:#d6bd97;--line:rgba(255,255,255,.10);--tint:rgba(79,201,216,.14);--track:rgba(255,255,255,.18);
  --bn1:#062026;--bn2:#0b3b45;--bn3:#10565f;--bnw:#c9eef4;--pl1:#f0e0c6;--pl2:#d6bd97;--plt:#3a2a14;--btn1:#0f6f7d;--btn2:#0b5865;--btnt:#ffffff}
+/* ===== v64: progress rail readable in every theme (fill already uses accent) ===== */
+:root{--track:#9da69f}
+body.dark{--track:#556863}
+body.t1{--track:#aaa8a3}body.dark.t1{--track:#5f5952}
+body.t2{--track:#afa39a}body.dark.t2{--track:#645a51}
+body.t3{--track:#9ea7b2}body.dark.t3{--track:#515d68}
+body.t4{--track:#a3a7a8}body.dark.t4{--track:#575d61}
+body.t5{--track:#b3a2a7}body.dark.t5{--track:#675157}
+body.t6{--track:#9aabae}body.dark.t6{--track:#4a6365}
+body.t7{--track:#aca4b2}body.dark.t7{--track:#5c526a}
+body.t8{--track:#a6a89d}body.dark.t8{--track:#585d4f}
+.hwd-bar i{min-width:0}
+body.dark .hdy-d i:not(.on){background:var(--track)}
+
+/* ===== v51: the home screen fits short phones (375x667) without scrolling =====
+   Nothing is removed: the banner, the cards, the gaps and the day row all shrink,
+   and the tall screens keep the roomy sizes above. */
+@media (max-height:730px){
+ .main{padding:calc(env(safe-area-inset-top) + 10px) 15px calc(env(safe-area-inset-bottom) + 74px)}
+ .hbn{padding:8px 14px 9px;border-radius:20px;margin:0 0 7px}
+ .hbn-name{font-size:40px;line-height:1.08;margin:0}
+ .hbn-gear{width:28px;height:28px;top:7px;left:9px}
+ .hbn-gear svg{width:15px;height:15px}
+ .hbn-date{margin-top:5px;padding:2px 9px}
+ .hbn-date .hij{font-size:11px}
+ .hwd{padding:9px 13px 8px;border-radius:20px;margin:0 0 7px}
+ .hwd-k{font-size:11px}
+ .hwd-n{font-size:19px}
+ .hwd-go{padding:5px 15px;font-size:12.5px}
+ .hwd-sub{font-size:11.5px}
+ .hwd-br{margin-top:7px}
+ .hwd-bar{height:6px}
+ .hwd-c{font-size:10.5px}
+ .pill{padding:6px 11px;margin:0 0 7px;border-radius:18px;gap:9px}
+ .pill .t b{font-size:13.5px}
+ .pill .t span{font-size:11px}
+ .pill .ib svg{width:17px;height:17px}
+ .cdb b{font-size:16px}
+ .cdb small{font-size:9.5px}
+ .hdy{padding:9px 12px 9px;border-radius:20px;margin:0 0 7px}
+ .hdy-h{font-size:14.5px;margin:0 0 7px}
+ .hdy-bt{gap:5px}
+ .hdy-ic{width:42px;height:42px}
+ .hdy-ic svg:not(.hdy-rg){width:18px;height:18px}
+ .hdy-bt small{font-size:10.5px}
+ .hdy-div{margin:7px 0 5px}
+ .hdy-l{font-size:10.5px;margin:0 2px 5px}
+ .hdy-d{gap:4px}
+ .hdy-d i{width:17px;height:17px}
+ .hdy-d small{font-size:9.5px}
+ .scard{padding:8px 12px;border-radius:18px;margin:0 0 6px;gap:10px}
+ .scard .si{width:32px;height:32px;border-radius:10px}
+ .scard .si svg{width:17px;height:17px}
+ .scard .st b{font-size:13.5px}
+ .scard .st small{font-size:10.5px}
+ .scard .sn{font-size:21px}
+ .sec{margin:0 3px 5px;font-size:12px}
+ .occ{padding:5px 9px;margin-bottom:4px;border-radius:11px;gap:7px}
+ .occ-i{width:20px;height:20px;border-radius:7px}
+ .occ-t{font-size:11px;line-height:1.45}
+ .occ-w{font-size:10.5px}
+}
+/* very short (SE with display zoom, ~320x568) */
+@media (max-height:600px){
+ .main{padding-top:calc(env(safe-area-inset-top) + 7px)}
+ .hbn-name{font-size:34px}
+ .hbn-date{margin-top:3px}
+ .hwd-n{font-size:17.5px}
+ .hdy-ic{width:36px;height:36px}
+ .hdy-ic svg:not(.hdy-rg){width:16px;height:16px}
+ .hdy-h{font-size:13.5px}
+ .hdy-d i{width:15px;height:15px}
+ .scard .sn{font-size:19px}
+ .hwd,.hdy,.pill,.scard{margin-bottom:6px}
+}
+/* tall phones (430x932): a little more air than the 844 baseline */
+@media (min-height:900px){
+ .hbn-name{font-size:64px}
+ .hdy-ic{width:58px;height:58px}
+ .hwd{padding:14px 17px 13px}
+}
