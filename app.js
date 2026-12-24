@@ -144,6 +144,25 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
 function ring(sz,sw,f,col,tr){var r=(sz-sw)/2,c=2*Math.PI*r;f=Math.max(0,Math.min(1,f));return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+(tr||'rgba(255,255,255,.22)')+'" stroke-width="'+sw+'"/><circle class="pr" cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-f)+'" style="transition:stroke-dashoffset .35s ease"/></svg>'}
 function tabs(){var T=[['home','home','الرئيسية'],['fav','heart','المفضلة'],['pray','mosque','الصلاة'],['tas','beads','المسبحة'],['stat','chart','إنجازك']];
  return '<div class="tabs">'+T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(view.t===t[0]?'on':'')+'">'+IC(t[1],22)+t[2]+'</button>'}).join('')+'</div>'}
+/* Fit the home screen to the real viewport: measure the scroller, shrink the
+   spacing (--hs) and the type (--ht) until the last occasion line clears the tab bar. */
+function fitHome(){
+ var root=document.documentElement,main=document.querySelector('.main'),tabs=document.querySelector('.tabs');
+ root.style.setProperty('--hs','1');root.style.setProperty('--ht','1');
+ if(!main||!tabs||!document.querySelector('.hbn'))return;
+ var s=1,i=0;
+ while(i++<6){
+  var mTop=main.getBoundingClientRect().top,tTop=tabs.getBoundingClientRect().top;
+  var tgt=main.querySelector('.occ')||main.querySelector('.scard')||main.querySelector('.hdy');
+  if(!tgt)return;
+  var need=tgt.getBoundingClientRect().bottom-mTop,avail=tTop-mTop-6;
+  if(need<=avail)break;
+  s=s*Math.min(1,(avail*0.995)/need);
+  if(s<0.44)s=0.44;
+  root.style.setProperty('--hs',s.toFixed(3));
+  root.style.setProperty('--ht',Math.max(0.74,s).toFixed(3));
+ }
+}
 function render(){
  document.body.className=((S.dark?'dark ':'')+(S.theme||'')).trim();document.documentElement.style.setProperty('--fs',S.fs+'px');
  var keep=view.t,m0=document.querySelector('.main'),r0=document.querySelector('.rbody'),c0=document.querySelector('.mc');
@@ -152,7 +171,8 @@ function render(){
  if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView,fav:favView};h='<div class="scr"><div class="main"'+(view.t==='tas'?' data-tapall="tas"':'')+'>'+V[view.t]()+'</div>'+tabs()+'</div>'}
  syncHist();$('#app').innerHTML=h;bind();cd();
  if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
-  if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}}
+  if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}
+ fitHome()}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="cdb" data-cd2="1">'+cdHTML(n.left)+'</div></div>'}
 function home(){
  var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
@@ -266,7 +286,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٢ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٣ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -450,6 +470,9 @@ function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=to
  // Catch-up after the phone froze the page: several reminders can be due at once. Show only the latest one, never a burst.
  if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b)}}
 setInterval(tick,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+window.addEventListener('resize',fitHome);window.addEventListener('orientationchange',function(){setTimeout(fitHome,180)});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fitHome);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 ['gesturestart','gesturechange','gestureend'].forEach(function(n){[document,window,document.body].forEach(function(t){t.addEventListener(n,function(e){e.preventDefault()},{passive:false})})});document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
 window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{var n=JSON.parse(e.newValue);Object.keys(n).forEach(function(k){S[k]=n[k]})}catch(x){}}});
 window.__adhkar={tick:tick,S:S,notify:notify,pushCfg:pushCfg};
