@@ -168,6 +168,18 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
     const s = { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, done_m: r.done_m || '', done_e: r.done_e || '',
       sahoor: r.sahoor, iftar: r.iftar, ashr: r.ashr, done_s: r.done_s || '', done_i: r.done_i || '', done_a: r.done_a || '', last_sent_ms: r.last_sent_ms };
     const d = isDue(s, now); if (!d.due) continue;
+    // Never let the every-N-minutes dhikr land right before a fixed reminder: he would get two
+    // notifications for the same thing a minute apart.
+    if (d.kind === 'interval') {
+      const lp = localParts(now, r.tz || 'Africa/Cairo');
+      const clash = [morning, evening, sahoor, iftar, ashr].some((t) => {
+        if (!t) return false;
+        const [h, mi] = String(t).split(':').map(Number);
+        const diff = h * 60 + mi - lp.min;
+        return diff >= 0 && diff <= 5;
+      });
+      if (clash) continue;
+    }
     if (attempts >= MAX_PER_RUN) break;
     attempts++;
     const payload = (d.kind === 'fixed' || d.kind === 'fast')

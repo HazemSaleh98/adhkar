@@ -283,7 +283,7 @@ function hhmm(x){x=((Math.round(x)%1440)+1440)%1440;return p2(Math.floor(x/60))+
    time (15 min after Asr), each once a day, and skipped for a period already finished today. */
 function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),c=city();
  var hh=hijri(devNow()),fast=(hh.m===7||hh.m===8||hh.m===9),ashr=(hh.m===9&&hh.d>=21);
- return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),interval:0,from:S.iv.from,to:S.iv.to,
+ return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'),interval:(S.iv.on?Math.max(1,Math.min(1440,+S.iv.min||15)):0),from:S.iv.from,to:S.iv.to,
   morning:S.m.on?(S.m.auto===false?S.m.t:hhmm(P.t.fajr+15)):null,evening:S.e.on?(S.e.auto===false?S.e.t:hhmm(P.t.maghrib)):null,
   mman:S.m.auto===false,eman:S.e.auto===false,
   sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?hhmm(P.t.isha):null,
@@ -311,7 +311,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٧ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٨ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -520,7 +520,7 @@ function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=to
  var iv=S.iv,ivd=null;if(iv.on){var inW=m>=mins(iv.from)&&m<=mins(iv.to);
   if(!S.next)S.next=Date.now()+iv.min*6e4;
   if(Date.now()>=S.next){S.next=Date.now()+iv.min*6e4;if(inW){var d=POOL[Math.floor(Math.random()*POOL.length)];ivd={at:m,t:'ذكر',b:d.t}}}}
- if(ivd){ivd.f=1;due.push(ivd)}
+ if(ivd&&!(window.AdhkarPush&&AdhkarPush.active())){ivd.f=1;due.push(ivd)}
  save();
  // Catch-up after the phone froze the page: several reminders can be due at once. Show only the latest one, never a burst.
  if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b,due[0].f)}}
