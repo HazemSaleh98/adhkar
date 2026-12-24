@@ -3,7 +3,7 @@ var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
+ return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 /* themes shipped in v51: night-gold is the default the app opens with */
 var THEMES=[['t1','ليل وذهبي'],['t2','كريمي وبنّي'],['t3','أزرق ليلي'],['t4','فضي'],['t5','نبيتي'],['t6','فيروزي'],['t7','بنفسجي'],['t8','زيتوني']];
@@ -306,13 +306,14 @@ function setView(){var iv=S.iv;
  return '<h1 class="h1">الإعدادات</h1><p class="sub" style="margin-bottom:20px">التذكيرات والمظهر</p>'+
  '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+timeRow('m','الوقت','clock',S.m.auto!==false,S.m.t)+row('sunset','أذكار المساء',sw('e.on',S.e.on))+timeRow('e','الوقت','clock',S.e.auto!==false,S.e.t)+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
  '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div><p class="note" id="ivs">'+ivStatus()+'</p>'+
+ '<div class="sec">صوت العدّ</div><div class="list st">'+[['tick','الحالي','نبضة قصيرة، زي الأول'],['bead','سبحة','خرزة سبحة حقيقية'],['pen','زرار','زرار بلاستيك زي عدّاد السبحة'],['bead2','سبحة أغمق','نفس الخرزة بنغمة أعمق']].map(function(x){var on=(S.tickSnd||'tick')===x[0];return '<button class="it" data-snd="'+x[0]+'"><div class="ib">'+IC(x[0]==='tick'?'bell':'beads',22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+x[2]+'</span></div><div class="e">'+(on?IC('check',18):IC('chev',16))+'</div></button>'}).join('')+'</div><p class="note">دوس على أي صوت تسمعه الأول، واللي تختاره بيتحفظ وبيشتغل في كل مكان فيه عدّ.</p>'+
  '<div class="sec">الإشعارات</div><div class="list st"><label><span class="l"><span class="ib">'+IC('bell',18)+'</span>الحالة</span><span id="pstate" style="font-size:12px;line-height:1.5;max-width:58%;text-align:left;color:var(--mut)">'+pushStateTxt()+'</span></label><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b><span id="tst">بيبعت إشعار حقيقي من السيرفر للتليفون ده</span></div></button></div>'+
  '<p class="note">الإشعارات بتوصلك من السيرفر حتى والتطبيق مقفول، لما تفعّل «إشعارات في الخلفية» تحت. على الآيفون لازم تكون مضيف التطبيق للشاشة الرئيسية.</p>'+
  bgSec()+
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦١ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٢ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -463,6 +464,7 @@ function bind(){
  var cr=document.querySelector('[data-ctrr]');if(cr)cr.onclick=function(){getC(cr.dataset.ctrr).n=0;save();render()};
  document.querySelectorAll('[data-city]').forEach(function(s){s.onchange=function(){S.city=s.value;save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}}});
  document.querySelectorAll('[data-theme]').forEach(function(s){s.onchange=function(){S.theme=s.value;save();render()}});
+ document.querySelectorAll('[data-snd]').forEach(function(b){b.onclick=function(){S.tickSnd=b.dataset.snd;save();preview(b.dataset.snd);render()}});
  document.querySelectorAll('[data-k]').forEach(function(i){i.onchange=i.oninput=function(){var p=i.dataset.k.split('.'),v=i.type==='checkbox'?i.checked:(i.type==='range'||i.tagName==='SELECT'?+i.value:i.value);
   if(p.length===2)S[p[0]][p[1]]=v;else S[p[0]]=v;if(p[0]==='iv')S.next=0;
   /* a time he set by hand wins and stays: the daily prayer-time refresh leaves it alone */
@@ -493,14 +495,26 @@ function bind(){
 var reg=null;
 var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov'))location.reload()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r}).catch(function(){});
-var AC=null;function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+var AC=null;function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadSnd()}catch(e){}}
+/* The three counter sounds ship with the app and are decoded once, so a tap never waits on the
+   network. Only the chosen one is played; the built-in tick stays the default. */
+var SB={},SBq={};
+function loadSnd(){if(!AC)return;['bead','pen','bead2'].forEach(function(k){if(SB[k]||SBq[k])return;SBq[k]=1;
+ fetch('sounds/'+k+'.mp3').then(function(r){return r.arrayBuffer()}).then(function(b){
+  return new Promise(function(res,rej){try{AC.decodeAudioData(b,res,rej)}catch(e){rej(e)}})
+ }).then(function(buf){SB[k]=buf}).catch(function(){})})}
+function playBuf(k,g){var b=SB[k];if(!b||!AC)return false;try{
+ var s=AC.createBufferSource(),g2=AC.createGain();s.buffer=b;g2.gain.value=g||0.18;s.connect(g2);g2.connect(AC.destination);s.start(0);return true}catch(e){return false}}
 /* A short soft click for every count, built in the audio context (no file, no music). The first
    touch anywhere unlocks the context, so the very first tap already ticks. */
-function tock(){if(!S.tick||!AC||AC.state!=='running')return;try{
+function tock(){if(!S.tick||!AC||AC.state!=='running')return;var sk=S.tickSnd;if(sk&&sk!=='tick'&&playBuf(sk,0.18))return;try{
  var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
  o.type='triangle';o.frequency.setValueAtTime(1180,t);o.frequency.exponentialRampToValueAtTime(620,t+.055);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.085,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.075);
  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.09)}catch(e){}}
+function preview(k){try{if(!AC)unlock();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}loadSnd();
+ if(k==='tick'){var o=S.tick;S.tick=true;tock();S.tick=o;return}
+ if(!playBuf(k,0.22))setTimeout(function(){playBuf(k,0.22)},400)}
 ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
 ['touchstart','click'].forEach(function(n){document.addEventListener(n,unlock,{passive:true})});
 function chime(){if(!S.snd||!AC||AC.state!=='running')return;try{[[660,0],[880,.22]].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+f[1];o.type='sine';o.frequency.value=f[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.75)})}catch(e){}}
