@@ -56,5 +56,42 @@ function sync(cfg){
     }catch(e){}
   },1500);
 }
-window.AdhkarPush={enable:enable,disable:disable,sync:sync,supported:supported,standalone:standalone,available:available,active:active};
+// A real push to this phone from the server, so the app can tell a phone problem from a server one.
+async function test(){
+  var s=st();if(!s)return {ok:false,why:'noauth'};
+  if(!supported())return {ok:false,why:standalone()?'unsupported':'install'};
+  if(!('Notification' in window)||Notification.permission!=='granted')return {ok:false,why:'denied'};
+  try{
+    var r=await post('/test',{id:s.id,token:s.token});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(r.status===404){put(null);return {ok:false,why:'gone'}}
+    if(!r.ok)return {ok:false,why:'server',status:r.status};
+    if(j&&j.gone){put(null);return {ok:false,why:'gone',status:j.status}}
+    return {ok:!!(j&&j.ok),status:j&&j.status,why:(j&&j.ok)?null:'rejected'};
+  }catch(e){return {ok:false,why:'error'}}
+}
+// What the phone can honestly say about push right now.
+function state(){
+  if(!PUSH_API)return 'noapi';
+  if(!supported())return standalone()?'unsupported':'install';
+  if(!standalone())return 'install';
+  if(('Notification' in window)&&Notification.permission==='denied')return 'denied';
+  if(!st())return (('Notification' in window)&&Notification.permission==='granted')?'granted':'default';
+  return 'on';
+}
+// If the app was reinstalled or its storage cleared, the phone may still hold a live push
+// subscription while the server has no row for it. Register it again on launch, without asking.
+async function recover(cfg){
+  if(!PUSH_API||!supported()||!standalone())return;
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  if(st())return;
+  try{
+    var reg=await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub){var k=(await (await fetch(PUSH_API+'/vapid-public')).json()).key;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
+    var r=await post('/subscribe',{subscription:sub.toJSON(),settings:cfg||{}});
+    if(r.ok){var j=await r.json();if(j&&j.id)put({id:j.id,token:j.token})}
+  }catch(e){}
+}
+window.AdhkarPush={enable:enable,disable:disable,sync:sync,test:test,state:state,recover:recover,supported:supported,standalone:standalone,available:available,active:active};
 })();

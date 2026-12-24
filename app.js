@@ -285,17 +285,24 @@ function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
  return '<div class="sec">إشعارات في الخلفية (تجريبي)</div><div class="list st"><button class="it" data-bgp="1"'+(av?'':' disabled')+'><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>'+(on?'إلغاء الاشتراك وحذف بياناتي':'فعّل الإشعارات في الخلفية')+'</b><span id="bgs">'+bgTxt()+'</span></div></button></div>'+
  '<p class="note">بتوصل الإشعارات والتطبيق مقفول. بتتطلب نت، وإضافة التطبيق للشاشة الرئيسية. السيرفر ما بيحفظش اسمك ولا رقمك، بس عنوان إشعارات تليفونك وإعدادات التذكير، وبيتحذفوا فورًا لما تلغي الاشتراك.</p>'}
 function bgTxt(){var P=window.AdhkarPush;if(!P||!P.available())return 'مش متاحة لسه';if(P.active())return 'شغّالة. بتوصلك حتى والتطبيق مقفول';if(!P.standalone())return 'أضف التطبيق للشاشة الرئيسية الأول وافتحه منها';return 'مش مفعّلة'}
+/* One honest line about push: on, off, or waiting on an iOS permission. */
+function pushStateTxt(){var P=window.AdhkarPush;if(!P)return 'مش متاحة';
+ var st=P.state?P.state():'noapi';
+ var m={on:'مفعّل — الإشعارات شغالة على التليفون ده',denied:'مقفول — الإذن مرفوض. فعّله من إعدادات الآيفون ← الإشعارات ← أذكار',
+  default:'محتاج إذن — دوس «السماح بالإشعارات» تحت',granted:'الإذن متاح بس التسجيل محتاج يتجدد — اقفل التطبيق وافتحه',
+  install:'محتاج تضيف التطبيق للشاشة الرئيسية وتفتحه منها الأول',unsupported:'المتصفح ده مش بيدعم الإشعارات',noapi:'مش متاحة لسه',inactive:'مقفول'};
+ return m[st]||m.inactive}
 function setView(){var iv=S.iv;
  return '<h1 class="h1">الإعدادات</h1><p class="sub" style="margin-bottom:20px">التذكيرات والمظهر</p>'+
  '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+row('clock','الوقت','<input type="time" data-k="m.t" value="'+S.m.t+'">')+row('sunset','أذكار المساء',sw('e.on',S.e.on))+row('clock','الوقت','<input type="time" data-k="e.t" value="'+S.e.t+'">')+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
  '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div><p class="note" id="ivs">'+ivStatus()+'</p>'+
- '<div class="list st"><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b></div></button></div>'+
+ '<div class="sec">الإشعارات</div><div class="list st"><label><span class="l"><span class="ib">'+IC('bell',18)+'</span>الحالة</span><span id="pstate" style="font-size:12px;line-height:1.5;max-width:58%;text-align:left;color:var(--mut)">'+pushStateTxt()+'</span></label><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b><span id="tst">بيبعت إشعار حقيقي من السيرفر للتليفون ده</span></div></button></div>'+
  '<p class="note">الإشعارات بتوصل والتطبيق مفتوح. على الآيفون، أضف التطبيق للشاشة الرئيسية الأول.</p>'+
  bgSec()+
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div><p class="note">يظهر في التحية وفي عنوان الإشعارات. محفوظ على جهازك فقط.</p>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٤ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٥٥ · © Hazem Saleh</p>'}
 function ivStatus(){var st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches),h;
  h=st?'التطبيق مثبّت على الشاشة الرئيسية.':'أنت فاتح من Safari: التنبيهات هتظهر جوه الصفحة بس، وللتنبيهات برا الصفحة لازم تضيف التطبيق للشاشة الرئيسية.';
  if(S.iv.on){var w=S.next?new Date(S.next):null;h='التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')+'. '+h}
@@ -448,7 +455,25 @@ function bind(){
   if(p.length===2)S[p[0]][p[1]]=v;else S[p[0]]=v;if(p[0]==='iv')S.next=0;save();if(window.AdhkarPush&&p[0] in {m:1,e:1,iv:1})AdhkarPush.sync(pushCfg());if(i.type==='range'){document.documentElement.style.setProperty('--fs',S.fs+'px')}else if(p[0]==='dark')render()}});
  var pm=document.querySelector('[data-perm]');if(pm)pm.onclick=function(){if(!('Notification' in window)){toast('أضف التطبيق للشاشة الرئيسية الأول');return}Notification.requestPermission().then(function(){var e=$('#pst');if(e)e.textContent=permTxt()})};
  var bg=document.querySelector('[data-bgp]');if(bg)bg.onclick=function(){var P=window.AdhkarPush;if(!P||!P.available())return;var go=P.active()?P.disable():P.enable(pushCfg());go.then(function(r){var m={install:'أضف التطبيق للشاشة الرئيسية وافتحه منها الأول',denied:'الإشعارات مرفوضة، فعّلها من إعدادات الآيفون',server:'السيرفر مش متاح دلوقتي، جرّب بعدين',error:'حصل خطأ، جرّب تاني',unsupported:'المتصفح ده مش بيدعم الإشعارات'};if(r&&r.ok)toast(P.active()?'تم تفعيل الإشعارات':'تم الإلغاء وحذف بياناتك من السيرفر');else toast((r&&m[r.why])||'ماتمش، جرّب تاني');render()})};
- var ts=document.querySelector('[data-test]');if(ts)ts.onclick=function(){notify('أذكار','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ')}}
+ var ts=document.querySelector('[data-test]');if(ts)ts.onclick=function(){
+  var P=window.AdhkarPush,el=document.querySelector('#tst'),pe=document.querySelector('#pstate');
+  if(!P){if(el)el.textContent='الإشعارات مش متاحة هنا';return}
+  if(el)el.textContent='بيبعت…';
+  P.test().then(function(r){
+   var txt;
+   if(r&&r.ok)txt='✅ السيرفر قبل الإشعار ('+r.status+') — المفروض يوصلك خلال ثواني';
+   else if(r&&r.why==='noauth')txt='مش مفعّل من التطبيق — فعّله من «إشعارات في الخلفية» تحت';
+   else if(r&&r.why==='denied')txt='الإذن مقفول من إعدادات الآيفون ← الإشعارات ← أذكار';
+   else if(r&&r.why==='gone')txt='الاشتراك ده بقى قديم، التطبيق بيسجّل من جديد — جرّب تاني';
+   else if(r&&r.why==='install')txt='لازم تفتح التطبيق من الشاشة الرئيسية';
+   else if(r&&r.why==='server')txt='السيرفر مش متاح دلوقتي، جرّب بعد شوية';
+   else if(r&&r.status)txt='السيرفر رفض الإشعار ('+r.status+')';
+   else txt='ماتمش، جرّب تاني';
+   if(el)el.textContent=txt;
+   if(pe)pe.textContent=pushStateTxt();
+   toast(txt);
+   if(r&&r.why==='gone'){try{P.recover(pushCfg())}catch(e){}}
+  },function(){if(el)el.textContent='حصل خطأ في الاتصال، جرّب تاني'})}}
 var reg=null;
 var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov'))location.reload()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r}).catch(function(){});
@@ -486,6 +511,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{var n=JSON.parse(e.newValue);Object.keys(n).forEach(function(k){S[k]=n[k]})}catch(x){}}});
 window.__adhkar={tick:tick,S:S,notify:notify,pushCfg:pushCfg};
 render();tick();
-try{if(window.AdhkarPush&&AdhkarPush.active())AdhkarPush.sync(pushCfg())}catch(e){}
+try{if(window.AdhkarPush){AdhkarPush.recover(pushCfg());if(AdhkarPush.active())AdhkarPush.sync(pushCfg())}}catch(e){}
 
 })();

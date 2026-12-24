@@ -53,12 +53,24 @@ export async function handle(req, env, now = Date.now()) {
   const u = new URL(req.url);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: hdr(env) });
   if (u.pathname === '/vapid-public' && req.method === 'GET') return json(env, { key: env.VAPID_PUBLIC });
-  if (req.method !== 'POST' || (u.pathname !== '/subscribe' && u.pathname !== '/unsubscribe')) return json(env, { error: 'not found' }, 404);
+  if (req.method !== 'POST' || (u.pathname !== '/subscribe' && u.pathname !== '/unsubscribe' && u.pathname !== '/test')) return json(env, { error: 'not found' }, 404);
   // Browsers always send Origin on cross-site POSTs. Anything else is refused.
   if (req.headers.get('Origin') !== env.ALLOW_ORIGIN) return json(env, { error: 'forbidden' }, 403);
   if (!(req.headers.get('content-type') || '').startsWith('application/json')) return json(env, { error: 'bad type' }, 415);
   const b = await readJson(req);
   if (!b || typeof b !== 'object') return json(env, { error: 'bad json' }, 400);
+  // A real push to this phone, right now: the app's "جرّب إشعار" button. Needs the row's secret.
+  if (u.pathname === '/test') {
+    if (!idOk(b.id) || typeof b.token !== 'string' || b.token.length > 100) return json(env, { error: 'bad' }, 400);
+    const row = await env.DB.prepare('SELECT * FROM subs WHERE id=? AND token_hash=?').bind(b.id, await sha(b.token)).first();
+    if (!row) return json(env, { error: 'unknown subscription' }, 404);
+    let st = 0;
+    try { st = await sendPush({ endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth }, { title: '🔔 تجربة إشعار', body: 'لو وصلتك دي، يبقى الإشعارات شغالة على تليفونك', tag: 'adhkar-test-' + now }, env); } catch { st = 0; }
+    if (st === 404 || st === 410) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(b.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(b.id).run(); return json(env, { ok: false, status: st, gone: true }); }
+    if (st >= 200 && st < 300) { await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, b.id).run(); return json(env, { ok: true, status: st }); }
+    await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(now, b.id).run();
+    return json(env, { ok: false, status: st });
+  }
   if (u.pathname === '/unsubscribe') {
     if (!idOk(b.id) || typeof b.token !== 'string' || b.token.length > 100) return json(env, { error: 'bad' }, 400);
     const r = await env.DB.prepare('DELETE FROM subs WHERE id=? AND token_hash=?').bind(b.id, await sha(b.token)).run();
