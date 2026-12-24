@@ -134,7 +134,7 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
    '<div class="stabs">'+[7,8,9].map(function(x){return '<button class="'+(x===m?'on':'')+'" data-smonth="'+x+'">'+SD[x].n+'</button>'}).join('')+'</div>'+
    '<div class="scard2"><div class="sch"><b>ورد اليوم</b><span class="streak">'+an(r.streak)+' أيام متتالية</span></div>'+wrows+
     '<div class="pbar"><i style="width:'+Math.round(f*100)+'%"></i></div>'+
-    '<div class="snote">'+(n>=5?'ما شاء الله، أتممت ورد اليوم':'أتممت '+an(n)+' من ٥ — كمّل وردك قبل النوم')+'</div></div>'+
+    '<div class="snote">'+(n>=5?'أتممت ورد اليوم':'أتممت '+an(n)+' من ٥')+'</div></div>'+
    '<div class="smsg"><div class="k">رسالة اليوم</div><p>'+d.msg+'</p></div>'+
    '<div class="sec">محتوى '+d.n+'</div><div class="list">'+rows+'</div>'+
    '<p class="note">الأذكار من حصن المسلم</p>'+
@@ -207,17 +207,16 @@ function prayView(){var P=ptoday(),n=nextPrayer(),c=city(),now=new Date();
  h+='<div class="list st"><label><span class="l"><span class="ib">'+IC('pin',18)+'</span>المدينة</span><select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>';
  return h}
 function tasView(){var m=S.tm,seg='<div class="seg">'+[['free','حرة'],['ist','استغفار'],['sal','صلاة على النبي']].map(function(x){return '<button data-tm="'+x[0]+'" class="'+(m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
- var h='<h1 class="h1">المسبحة</h1><p class="sub">اضغط في أي حتة في الشاشة للعدّ</p><div class="tw">'+seg;
+ var h='<h1 class="h1">المسبحة</h1><div class="tw">'+seg;
  if(m==='free'){var t=S.tt==null?33:S.tt,n=t?S.tas%t:S.tas,lap=t?Math.floor(S.tas/t):0,f=t?n/t:0;
   h+='<button class="big" data-tas="1">'+ring(260,7,f,'var(--gold)','var(--line)')+'<span class="n"><b>'+an(n)+'</b><small>'+(t?'من '+an(t):'')+'</small></span></button><div class="seg sm">'+[33,99,100,0].map(function(x){return '<button data-tt="'+x+'" class="'+(t===x?'on':'')+'">'+(x?an(x):'حر')+'</button>'}).join('')+'</div><div class="tot">الإجمالي '+an(S.tas)+(lap?' · '+an(lap)+' دورة':'')+'</div><button class="btn o" data-tasr="1" style="display:flex;gap:8px;align-items:center">'+IC('reset',18)+'تصفير</button>'}
  else{var c=getC(m),txt=m==='ist'?'أَسْتَغْفِرُ اللَّهَ':'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ';
   h+='<div class="ctxt">'+txt+'</div><button class="big" data-ctrm="'+m+'">'+ring(260,7,c.n/c.g,c.n>=c.g?'var(--acc2)':'var(--gold)','var(--line)')+'<span class="n"><b>'+an(c.n)+'</b><small>الهدف '+an(c.g)+'</small></span></button><div class="seg sm">'+[33,100,300,1000].map(function(x){return '<button data-goal="'+x+'" class="'+(c.g===x?'on':'')+'">'+an(x)+'</button>'}).join('')+'</div><div class="tot">'+(c.n>=c.g?'ما شاء الله، حققت هدف اليوم':'باقي '+an(c.g-c.n)+' لهدف اليوم')+'</div><button class="btn o" data-ctrr="'+m+'" style="display:flex;gap:8px;align-items:center">'+IC('reset',18)+'تصفير اليوم</button>'}
  return h+'</div>'}
 function mineView(){var l=mineList();
- var h='<div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>أذكاري</h3><span style="width:42px"></span></div>'+
- '<p class="sub" style="text-align:center;margin:0 0 18px">اكتب الذكر والعدد اللي انت عايزه، والتطبيق يعدّ لحد ما تخلص</p>';
+ var h='<div class="mtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>أذكاري</h3><span style="width:42px"></span></div>';
  if(!l.length){
-  h+='<div class="mempty"><div class="ic">'+IC('beads',26)+'</div><b>لسه مفيش أذكار خاصة</b><p>اضغط «أضف ذكرًا»، اكتب الذكر وحدد العدد، وهيتحفظ على تليفونك ويفضل معاك.</p></div>';
+  h+='<div class="mempty"><div class="ic">'+IC('beads',26)+'</div><b>لسه مفيش أذكار خاصة</b></div>';
  }else{
   h+='<div class="list">'+l.map(function(x){var c=mineC(x),f=x.n?Math.min(1,c/x.n):0,dn=c>=x.n;
    return '<button class="mrow" data-mine-open="'+x.i+'"><div class="t"><b>'+esc(x.t)+'</b><span>'+an(c)+' من '+an(x.n)+(dn?' · تمّ':'')+'<i class="mbadge">'+(x.m==='d'?'ورد يومي'+(x.tm?' · '+fmtT(mins(x.tm)):''):'مرة واحدة')+'</i></span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span>'+IC('chev',16)+'</div></button>'}).join('')+'</div>';
@@ -231,7 +230,7 @@ function mineAddView(){
  '<div class="mlbl">العدد اللي عايزه</div><input class="mnum" id="mnum" type="text" inputmode="numeric" autocomplete="off" value="١٠٠">'+
 '<div id="mtw"><div class="mlbl">معاد الإشعار كل يوم</div><input class="mnum" id="mtime" type="time" value="'+(mform.t||'08:00')+'"></div>'+
  '<div class="mlbl">يتكرر إمتى؟</div><div class="seg">'+[['d','كل يوم'],['o','مرة واحدة']].map(function(x){return '<button data-mm="'+x[0]+'" class="'+(mform.m===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
- '<p class="note mnote">الإشعار بيوصلك في المعاد ده، ونص الذكر بيفضل على تليفونك. سيب المعاد فاضي لو مش عايز إشعار.</p>'+
+ 
  '<button class="madd" data-msave="1">'+IC('check',18)+'احفظ الذكر</button>'+
  '</div></div>'}
 function mineCView(){var x=mineGet(view.id);
@@ -247,8 +246,8 @@ function mineCView(){var x=mineGet(view.id);
 function favHas(id){return (S.fc||[]).indexOf(id)>=0}
 function favView(){
  var fc=(S.fc||[]).filter(function(id){return catById(id)}),fl=list('fav');
- var h='<h1 class="h1">المفضلة</h1><p class="sub" style="margin-bottom:18px">اللي اخترته بنفسك، محفوظ على تليفونك</p>';
- if(!fc.length&&!fl.length)return h+'<div class="card2"><p class="note" style="text-align:center;margin:0">لسه فاضي. دوس على القلب جنب أي قسم في الرئيسية، أو جوّا أي ذكر، وهيظهر هنا.</p></div>';
+ var h='<h1 class="h1">المفضلة</h1>';
+ if(!fc.length&&!fl.length)return h+'<div class="card2"><p class="note" style="text-align:center;margin:0">لسه فاضي</p></div>';
  if(fc.length)h+='<div class="sec">أقسام</div><div class="list">'+fc.map(function(id){var c=catById(id),p=catProg(id),f=p.n?p.done/p.n:0;
   return '<div class="it rowc"><button class="rmain" data-read="'+id+'"><div class="ib">'+IC(CATIC[id],24)+'</div><div class="t"><b>'+c.n+'</b><span>'+c.d+' · '+an(p.done)+' من '+an(p.n)+'</span></div></button><button class="fhb on" data-fc="'+id+'">'+IC('heart',20)+'</button></div>'}).join('')+'</div>';
  if(fl.length)h+='<div class="sec">أذكار</div><div class="list">'+fl.map(function(d){var cn=(catById(d.c[0])||{}).n||'';
@@ -257,8 +256,8 @@ function favView(){
 function statView(){var st=streaks(),days=['ح','ن','ث','ر','خ','ج','س'],bars=[],mx=1,i,t=new Date();
  for(i=6;i>=0;i--){var d=new Date();d.setDate(t.getDate()-i);var h=S.hist[dkey(d)]||{n:0,d:false};bars.push({l:days[d.getDay()],n:h.n,d:h.d,t:i===0});if(h.n>mx)mx=h.n}
  var mp=catProg('morning'),ep=catProg('evening'),I=getC('ist'),Sa=getC('sal');
- var h='<h1 class="h1">إنجازك</h1><p class="sub" style="margin-bottom:18px">استمرارك أهم من الكثرة</p>';
- h+='<div class="hero"><div class="k">'+IC('flame',18)+'أيام متواصلة</div><h2 style="font-size:54px;margin:2px 0">'+an(st.cur)+'</h2><p class="stn">أطول سلسلة: '+an(st.best)+' · اليوم يُحتسب لما تُتمّ أذكار الصباح أو المساء</p></div>';
+ var h='<h1 class="h1">إنجازك</h1>';
+ h+='<div class="hero"><div class="k">'+IC('flame',18)+'أيام متواصلة</div><h2 style="font-size:54px;margin:2px 0">'+an(st.cur)+'</h2><p class="stn">أطول سلسلة: '+an(st.best)+'</p></div>';
  h+='<div class="sec">آخر ٧ أيام</div><div class="card2"><div class="bars">'+bars.map(function(b){return '<div class="bc"><div class="bv'+(b.t?' tn':'')+'" style="height:'+Math.max(6,Math.round(b.n/mx*100))+'px"></div><small>'+an(b.n)+'</small><i class="'+(b.d?'dn':'')+'">'+b.l+'</i></div>'}).join('')+'</div></div>';
  h+='<div class="chips"><div class="chip"><span class="ci">'+IC('beads',22)+'</span><b>'+an(S.total)+'</b><small>إجمالي الأذكار</small></div><div class="chip"><span class="ci">'+IC('check',22)+'</span><b>'+an(Object.keys(S.hist).filter(function(k){return S.hist[k].d}).length)+'</b><small>أيام مكتملة</small></div></div>';
  h+='<div class="sec">اليوم</div><div class="list">'+[['sunrise','أذكار الصباح',mp.done,mp.n],['sunset','أذكار المساء',ep.done,ep.n],['moon','الاستغفار',I.n,I.g],['mosque','الصلاة على النبي ﷺ',Sa.n,Sa.g]].map(function(x){var f=x[3]?x[2]/x[3]:0;return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[0],22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+an(x[2])+' / '+an(x[3])+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></div>'}).join('')+'</div>';return h}
@@ -302,9 +301,9 @@ function pushStateTxt(){var P=window.AdhkarPush;if(!P)return 'مش متاحة';
   unsupported:'مش مدعوم',noapi:'مش متاحة',inactive:'مقفول'};
  return m[st]||m.inactive}
 function setView(){var iv=S.iv;
- return '<h1 class="h1">الإعدادات</h1><p class="sub" style="margin-bottom:20px">التذكيرات والمظهر</p>'+
+ return '<h1 class="h1">الإعدادات</h1>'+
  '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+timeRow('m','الوقت','clock',S.m.auto!==false,S.m.t)+row('sunset','أذكار المساء',sw('e.on',S.e.on))+timeRow('e','الوقت','clock',S.e.auto!==false,S.e.t)+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
- '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div>'+(ivStatus()?'<p class="note" id="ivs">'+ivStatus()+'</p>':'')+
+ '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div>'+
  '<div class="sec">صوت العدّ</div><div class="list st">'+[['tick','الحالي','نبضة قصيرة، زي الأول'],['bead','سبحة','خرزة سبحة حقيقية'],['pen','زرار','زرار بلاستيك زي عدّاد السبحة'],['bead2','سبحة أغمق','نفس الخرزة بنغمة أعمق']].map(function(x){var on=(S.tickSnd||'tick')===x[0];return '<button class="it" data-snd="'+x[0]+'"><div class="ib">'+IC(x[0]==='tick'?'bell':'beads',22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+x[2]+'</span></div><div class="e">'+(on?IC('check',18):IC('chev',16))+'</div></button>'}).join('')+'</div>'+
  '<div class="sec">الإشعارات</div><div class="list st"><label><span class="l"><span class="ib">'+IC('bell',18)+'</span>الحالة</span><span id="pstate" style="font-size:12px;line-height:1.5;max-width:58%;text-align:left;color:var(--mut)">'+pushStateTxt()+'</span></label><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b><span id="tst"></span></div></button></div>'+
  
@@ -312,10 +311,8 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٥ · © Hazem Saleh</p>'}
-function ivStatus(){if(!S.iv.on)return '';var w=S.next?new Date(S.next):null;
- return 'التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')}
-function permTxt(){if(!('Notification' in window))return 'غير متاحة هنا، أضف التطبيق للشاشة الرئيسية';return {granted:'مفعّلة',denied:'مرفوضة، فعّلها من إعدادات الآيفون',default:'لسه ماتفعّلتش'}[Notification.permission]}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٦ · © Hazem Saleh</p>'}
+function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
 function advance(){view.i++;render()}
@@ -474,7 +471,7 @@ function bind(){
   if(el)el.textContent='بيبعت…';
   P.test().then(function(r){
    var txt;
-   if(r&&r.ok)txt='✅ السيرفر قبل الإشعار ('+r.status+') — المفروض يوصلك خلال ثواني';
+   if(r&&r.ok)txt='✅ السيرفر قبل الإشعار ('+r.status+')';
    else if(r&&r.why==='noauth')txt='مش مفعّل من التطبيق — فعّله من «إشعارات في الخلفية» تحت';
    else if(r&&r.why==='denied')txt='الإذن مقفول من إعدادات الآيفون ← الإشعارات ← أذكار';
    else if(r&&r.why==='gone')txt='الاشتراك ده بقى قديم، التطبيق بيسجّل من جديد — جرّب تاني';
