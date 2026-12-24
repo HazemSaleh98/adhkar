@@ -293,14 +293,13 @@ function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),c=
   custom:mineList().filter(function(x){return x.m==='d'&&x.tm}).map(function(x){return {i:x.i,t:x.tm}})}}
 function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
  return '<div class="sec">إشعارات في الخلفية (تجريبي)</div><div class="list st"><button class="it" data-bgp="1"'+(av?'':' disabled')+'><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>'+(on?'إلغاء الاشتراك وحذف بياناتي':'فعّل الإشعارات في الخلفية')+'</b><span id="bgs">'+bgTxt()+'</span></div></button></div>'+
- '<p class="note">السيرفر ما بيحفظش اسمك ولا رقمك.</p>'}
+ ''}
 function bgTxt(){var P=window.AdhkarPush;if(!P||!P.available())return 'مش متاحة لسه';if(P.active())return 'شغّالة';if(!P.standalone())return 'محتاجة تثبيت التطبيق على الشاشة الرئيسية';return 'مش مفعّلة'}
 /* One honest line about push: on, off, or waiting on an iOS permission. */
 function pushStateTxt(){var P=window.AdhkarPush;if(!P)return 'مش متاحة';
  var st=P.state?P.state():'noapi';
- var m={on:'مفعّل — الإشعارات شغالة على التليفون ده',denied:'مقفول — الإذن مرفوض. فعّله من إعدادات الآيفون ← الإشعارات ← أذكار',
-  default:'محتاج إذن — دوس «السماح بالإشعارات» تحت',granted:'الإذن متاح بس التسجيل محتاج يتجدد — اقفل التطبيق وافتحه',
-  install:'محتاج تضيف التطبيق للشاشة الرئيسية وتفتحه منها الأول',unsupported:'المتصفح ده مش بيدعم الإشعارات',noapi:'مش متاحة لسه',inactive:'مقفول'};
+ var m={on:'مفعّل',denied:'مقفول',default:'محتاج إذن',granted:'محتاج تجديد',install:'محتاج تثبيت',
+  unsupported:'مش مدعوم',noapi:'مش متاحة',inactive:'مقفول'};
  return m[st]||m.inactive}
 function setView(){var iv=S.iv;
  return '<h1 class="h1">الإعدادات</h1><p class="sub" style="margin-bottom:20px">التذكيرات والمظهر</p>'+
@@ -313,7 +312,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٤ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٥ · © Hazem Saleh</p>'}
 function ivStatus(){if(!S.iv.on)return '';var w=S.next?new Date(S.next):null;
  return 'التذكير القادم: '+(w?an(p2(w.getHours()))+':'+an(p2(w.getMinutes())):'خلال لحظات')}
 function permTxt(){if(!('Notification' in window))return 'غير متاحة هنا، أضف التطبيق للشاشة الرئيسية';return {granted:'مفعّلة',denied:'مرفوضة، فعّلها من إعدادات الآيفون',default:'لسه ماتفعّلتش'}[Notification.permission]}
