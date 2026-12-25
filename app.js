@@ -194,6 +194,15 @@ function deepLink(){var m=(location.search+'&'+location.hash).match(/[?&#]go=([a
  try{sessionStorage.removeItem(PEND)}catch(e){}
  if(m)try{history.replaceState(history.state,'',location.pathname)}catch(e){}
  return goTo(g)}
+/* The browser paints the status bar (and the TWA window) with theme-color. One fixed colour left a
+   green band over cream screens, so the bar follows whatever screen is on display: the screen's own
+   background if it has one, otherwise the app background for the current theme and dark mode. */
+function syncBarColor(){
+ var el=document.querySelector('.scr'),c='';
+ if(el){var s=getComputedStyle(el).backgroundColor;if(s&&s!=='rgba(0, 0, 0, 0)'&&s!=='transparent')c=s}
+ if(!c)c=getComputedStyle(document.body).backgroundColor;
+ var m=document.querySelector('meta[name="theme-color"]');
+ if(m&&c&&m.getAttribute('content')!==c)m.setAttribute('content',c)}
 function render(){
  document.body.className=((S.dark?'dark ':'')+(S.theme||'')).trim();document.documentElement.style.setProperty('--fs',S.fs+'px');
  var keep=view.t,m0=document.querySelector('.main'),r0=document.querySelector('.rbody'),c0=document.querySelector('.mc');
@@ -203,7 +212,7 @@ function render(){
  syncHist();$('#app').innerHTML=h;bind();cd();
  if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
   if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}
- fitHome()}
+ syncBarColor();fitHome()}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="cdb" data-cd2="1">'+cdHTML(n.left)+'</div></div>'}
 function home(){
  var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
@@ -332,7 +341,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٨ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٧١ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);

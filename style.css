@@ -635,3 +635,14 @@ body.dark .hdy-d i:not(.on){background:var(--track)}
 .tinp{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;font-size:16px;margin:0;padding:0}
 .tauto{border:0;background:var(--tint);color:var(--acc);font:inherit;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:10px;white-space:nowrap}
 .tbadge{font-size:11px;color:var(--mut);background:var(--line);padding:5px 9px;border-radius:10px;white-space:nowrap}
+
+/* ---- touch scrolling + no scroll indicator ---- */
+/* An element with overflow:hidden IS a scroll container, so a drag that starts on it never
+   reaches the screen's scroller (.main): the page looks frozen while its scrollbar still moves
+   it. overflow:clip clips to the same rounded box without creating a scroll container, so the
+   touch chain stays intact (older engines keep the overflow:hidden above). */
+#app,.hero,.list,.season,.season .list,.shero,.hbn,.scard,.segs i,.strack .bar,.pbar,.hwd-bar,.mrow .t b,.hwd-meta,.hwd-n{overflow:clip}
+/* The Android overlay scrollbar drew a white bar over the content. Hide the indicator only:
+   scrolling itself is untouched. */
+*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0;height:0;display:none;background:transparent}
