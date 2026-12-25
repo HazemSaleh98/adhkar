@@ -177,6 +177,7 @@ function fitHome(){
    unfinished dhikr, the evening one أذكار المساء, the every-N-minutes one the counter, and the
    Ramadan ones استعداد رمضان. The same map serves a notification tap on a warm app and a cold
    start from ?go=… when the app was closed. */
+var PEND='adhkar.go',lastGo='';
 function firstUnread(c){var l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;return i>=l.length?0:i}
 function goTo(g){
  if(!g)return false;
@@ -185,10 +186,14 @@ function goTo(g){
  else if(g==='mine'){view={t:'mine'}}
  else if(g==='home'||g==='pray'||g==='tas'||g==='stat'||g==='set'||g==='fav'){view={t:g}}
  else return false;
- render();return true}
-function deepLink(){var m=(location.search+'&'+location.hash).match(/[?&#]go=([a-zA-Z]+)/);if(!m)return false;
- try{history.replaceState(history.state,'',location.pathname)}catch(e){}
- return goTo(m[1].toLowerCase())}
+ lastGo=g;render();return true}
+function deepLink(){var m=(location.search+'&'+location.hash).match(/[?&#]go=([a-zA-Z]+)/);
+ var g=m?m[1].toLowerCase():null;
+ if(!g)try{g=sessionStorage.getItem(PEND)}catch(e){}
+ if(!g)return false;
+ try{sessionStorage.removeItem(PEND)}catch(e){}
+ if(m)try{history.replaceState(history.state,'',location.pathname)}catch(e){}
+ return goTo(g)}
 function render(){
  document.body.className=((S.dark?'dark ':'')+(S.theme||'')).trim();document.documentElement.style.setProperty('--fs',S.fs+'px');
  var keep=view.t,m0=document.querySelector('.main'),r0=document.querySelector('.rbody'),c0=document.querySelector('.mc');
@@ -327,7 +332,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٧ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٨ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
@@ -501,7 +506,7 @@ function bind(){
    if(r&&r.why==='gone'){try{P.recover(pushCfg())}catch(e){}}
   },function(){if(el)el.textContent='حصل خطأ في الاتصال، جرّب تاني'})}}
 var reg=null;
-var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov'))location.reload()});
+var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov')){try{if(lastGo)sessionStorage.setItem(PEND,lastGo)}catch(e){}location.reload()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r}).catch(function(){});
 /* A notification tapped while the app was already open: the worker focuses this window and posts
    the destination instead of opening a second one. */
@@ -527,6 +532,7 @@ function preview(k){try{if(!AC)unlock();if(AC&&AC.state==='suspended')AC.resume(
  if(k==='tick'){var o=S.tick;S.tick=true;tock();S.tick=o;return}
  if(!playBuf(k,0.22))setTimeout(function(){playBuf(k,0.22)},400)}
 ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
+document.addEventListener('pointerdown',function(){lastGo=''},{once:true,capture:true});
 ['touchstart','click'].forEach(function(n){document.addEventListener(n,unlock,{passive:true})});
 function chime(){if(!S.snd||!AC||AC.state!=='running')return;try{[[660,0],[880,.22]].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+f[1];o.type='sine';o.frequency.value=f[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.75)})}catch(e){}}
 var wlk=null;function applyWL(){if(!('wakeLock' in navigator))return;if(S.wl&&!document.hidden&&!wlk){navigator.wakeLock.request('screen').then(function(l){wlk=l;l.addEventListener('release',function(){wlk=null})}).catch(function(){})}else if(!S.wl&&wlk){wlk.release();wlk=null}}
