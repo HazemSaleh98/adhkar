@@ -341,7 +341,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٧١ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٢ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
