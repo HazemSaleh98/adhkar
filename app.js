@@ -173,6 +173,22 @@ function fitHome(){
   root.style.setProperty('--ht',Math.max(0.74,s).toFixed(3));
  }
 }
+/* A reminder knows where it should land: the morning one opens أذكار الصباح on the first
+   unfinished dhikr, the evening one أذكار المساء, the every-N-minutes one the counter, and the
+   Ramadan ones استعداد رمضان. The same map serves a notification tap on a warm app and a cold
+   start from ?go=… when the app was closed. */
+function firstUnread(c){var l=list(c),i=0;for(;i<l.length;i++)if(cnt(c,l[i].id)<l[i].k)break;return i>=l.length?0:i}
+function goTo(g){
+ if(!g)return false;
+ if(g==='morning'||g==='evening'||g==='sleep'||g==='wake'||g==='prayer'||g==='daily'||g==='quran'){view={t:'read',id:g,i:firstUnread(g)}}
+ else if(g==='season'){view={t:'season'}}
+ else if(g==='mine'){view={t:'mine'}}
+ else if(g==='home'||g==='pray'||g==='tas'||g==='stat'||g==='set'||g==='fav'){view={t:g}}
+ else return false;
+ render();return true}
+function deepLink(){var m=(location.search+'&'+location.hash).match(/[?&#]go=([a-zA-Z]+)/);if(!m)return false;
+ try{history.replaceState(history.state,'',location.pathname)}catch(e){}
+ return goTo(m[1].toLowerCase())}
 function render(){
  document.body.className=((S.dark?'dark ':'')+(S.theme||'')).trim();document.documentElement.style.setProperty('--fs',S.fs+'px');
  var keep=view.t,m0=document.querySelector('.main'),r0=document.querySelector('.rbody'),c0=document.querySelector('.mc');
@@ -311,7 +327,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٦ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٦٧ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
@@ -487,6 +503,9 @@ function bind(){
 var reg=null;
 var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov'))location.reload()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r}).catch(function(){});
+/* A notification tapped while the app was already open: the worker focuses this window and posts
+   the destination instead of opening a second one. */
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var g=e.data&&e.data.go;if(g)goTo(g)});
 var AC=null;function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadSnd()}catch(e){}}
 /* The three counter sounds ship with the app and are decoded once, so a tap never waits on the
    network. Only the chosen one is played; the built-in tick stays the default. */
@@ -514,9 +533,9 @@ var wlk=null;function applyWL(){if(!('wakeLock' in navigator))return;if(S.wl&&!d
 /* force=1: a reminder the user set himself (the every-N-minutes dhikr). It must always show a
    visible notification, push on or off, and with its own tag so iOS never treats it as an update
    of an earlier one. The morning/evening pair is left to the server while push is on. */
-function notify(title,body,force){if(nm())title=title+' يا '+nm();chime();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+function notify(title,body,force,go){if(nm())title=title+' يا '+nm();chime();if(navigator.vibrate)navigator.vibrate([200,100,200]);
  if('Notification' in window&&Notification.permission==='granted'&&(force||!(window.AdhkarPush&&AdhkarPush.active()))){
-  try{var o={body:body,icon:'icons/icon-192.png',dir:'rtl',lang:'ar',tag:force?('adhkar-'+Date.now()):'adhkar'};
+  try{var o={body:body,icon:'icons/icon-192.png',dir:'rtl',lang:'ar',tag:force?('adhkar-'+Date.now()):'adhkar',data:{go:go||''}};
    if(reg)reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}}
 function mins(t){var p=t.split(':');return +p[0]*60+ +p[1]}
 function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=today(),due=[];
@@ -524,15 +543,15 @@ function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=to
  try{if(S.td!==k){var P0=ptoday();S.td=k;if(S.m.auto!==false)S.m.t=hhmm(P0.t.fajr+15);if(S.e.auto!==false)S.e.t=hhmm(P0.t.maghrib);save()}}catch(e){}
  if(!S.fired[k]){S.fired={};S.fired[k]={}}
  [['m','أذكار الصباح','حان وقت أذكار الصباح 🌅'],['e','أذكار المساء','حان وقت أذكار المساء 🌇']].forEach(function(x){var c=S[x[0]];
-  if(c.on&&!S.fired[k][x[0]]&&m>=mins(c.t)&&m<mins(c.t)+180){S.fired[k][x[0]]=1;due.push({at:mins(c.t),t:x[1],b:x[2]})}});
- if(S.pr.on){var lp=lastPrayer();if(lp&&lp.ago<=4&&!S.fired[k]['p'+lp.k]){S.fired[k]['p'+lp.k]=1;due.push({at:m-lp.ago,t:'أذكار بعد الصلاة',b:'حان وقت أذكار بعد صلاة '+lp.n})}}
+  if(c.on&&!S.fired[k][x[0]]&&m>=mins(c.t)&&m<mins(c.t)+180){S.fired[k][x[0]]=1;due.push({at:mins(c.t),t:x[1],b:x[2],g:x[0]==='m'?'morning':'evening'})}});
+ if(S.pr.on){var lp=lastPrayer();if(lp&&lp.ago<=4&&!S.fired[k]['p'+lp.k]){S.fired[k]['p'+lp.k]=1;due.push({at:m-lp.ago,t:'أذكار بعد الصلاة',b:'حان وقت أذكار بعد صلاة '+lp.n,g:'prayer'})}}
  var iv=S.iv,ivd=null;if(iv.on){var inW=m>=mins(iv.from)&&m<=mins(iv.to);
   if(!S.next)S.next=Date.now()+iv.min*6e4;
-  if(Date.now()>=S.next){S.next=Date.now()+iv.min*6e4;if(inW){var d=POOL[Math.floor(Math.random()*POOL.length)];ivd={at:m,t:'ذكر',b:d.t}}}}
+  if(Date.now()>=S.next){S.next=Date.now()+iv.min*6e4;if(inW){var d=POOL[Math.floor(Math.random()*POOL.length)];ivd={at:m,t:'ذكر',b:d.t,g:'tas'}}}}
  if(ivd&&!(window.AdhkarPush&&AdhkarPush.active())){ivd.f=1;due.push(ivd)}
  save();
  // Catch-up after the phone froze the page: several reminders can be due at once. Show only the latest one, never a burst.
- if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b,due[0].f)}}
+ if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b,due[0].f,due[0].g)}}
 setInterval(tick,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 window.addEventListener('resize',fitHome);window.addEventListener('orientationchange',function(){setTimeout(fitHome,180)});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitHome);
@@ -540,7 +559,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
 ['gesturestart','gesturechange','gestureend'].forEach(function(n){[document,window,document.body].forEach(function(t){t.addEventListener(n,function(e){e.preventDefault()},{passive:false})})});document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
 window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{var n=JSON.parse(e.newValue);Object.keys(n).forEach(function(k){S[k]=n[k]})}catch(x){}}});
 window.__adhkar={tick:tick,S:S,notify:notify,pushCfg:pushCfg};
-render();tick();
+if(!deepLink())render();tick();
 try{if(window.AdhkarPush){AdhkarPush.recover(pushCfg());if(AdhkarPush.active())AdhkarPush.sync(pushCfg());document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;try{if(AdhkarPush.active())AdhkarPush.sync(pushCfg())}catch(e){}})}}catch(e){}
 
 })();

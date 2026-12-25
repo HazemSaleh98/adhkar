@@ -1,8 +1,19 @@
-var C='adhkar-v66';
-self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(['./','index.html','fonts.css?v=66','style.css?v=66','data.js?v=66','prayer.js?v=66','icons.js?v=66','push.js?v=66','app.js?v=66','sounds/bead.mp3','sounds/pen.mp3','sounds/bead2.mp3','manifest.webmanifest','icons/icon-192.png','icons/icon-180.png','fonts/Amiri-400-arabic.woff','fonts/Amiri-700-arabic.woff','fonts/IBMPlexSansArabic-400-arabic.woff','fonts/IBMPlexSansArabic-500-arabic.woff','fonts/IBMPlexSansArabic-600-arabic.woff','fonts/Rakkas-400-arabic.woff2'].map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(r){if(!r.ok)throw 0;return c.put(u,r)})}))}));self.skipWaiting()});
+var C='adhkar-v67';
+self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(['./','index.html','fonts.css?v=67','style.css?v=67','data.js?v=67','prayer.js?v=67','icons.js?v=67','push.js?v=67','app.js?v=67','sounds/bead.mp3','sounds/pen.mp3','sounds/bead2.mp3','manifest.webmanifest','icons/icon-192.png','icons/icon-180.png','fonts/Amiri-400-arabic.woff','fonts/Amiri-700-arabic.woff','fonts/IBMPlexSansArabic-400-arabic.woff','fonts/IBMPlexSansArabic-500-arabic.woff','fonts/IBMPlexSansArabic-600-arabic.woff','fonts/Rakkas-400-arabic.woff2'].map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(r){if(!r.ok)throw 0;return c.put(u,r)})}))}));self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('adhkar-v')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;
  if(r.mode==='navigate'){e.respondWith(fetch(r,{cache:'no-cache'}).then(function(n){var cp=n.clone();caches.open(C).then(function(c){c.put('index.html',cp)});return n}).catch(function(){return caches.match('index.html')}));return}
  e.respondWith(caches.match(r).then(function(h){return h||fetch(r).then(function(n){var cp=n.clone();caches.open(C).then(function(c){c.put(r,cp)});return n})}))});
-self.addEventListener('push',function(e){var d={};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title||'اذكر الله',{body:d.body||'',icon:'icons/icon-192.png',dir:'rtl',lang:'ar',tag:d.tag||'adhkar'}))});
-self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(function(l){if(l.length)return l[0].focus();return clients.openWindow('./')}))});
+self.addEventListener('push',function(e){var d={};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title||'اذكر الله',{body:d.body||'',icon:'icons/icon-192.png',dir:'rtl',lang:'ar',tag:d.tag||'adhkar',data:{go:d.go||''}}))});
+/* Tapping a reminder must open what it is about, not the home screen. A window that is already
+   open gets focused and told where to go; a closed app is opened at ?go=… so the very first
+   render after a cold start is the right screen. */
+self.addEventListener('notificationclick',function(e){
+ e.notification.close();
+ var go=(e.notification.data&&e.notification.data.go)||'';
+ var url='./'+(go?('?go='+encodeURIComponent(go)):'');
+ e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){
+  for(var i=0;i<l.length;i++){var c=l[i];
+   if('focus' in c){try{c.postMessage({go:go})}catch(x){}return c.focus()}}
+  if(clients.openWindow)return clients.openWindow(url);
+ }))});

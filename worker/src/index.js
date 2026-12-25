@@ -112,6 +112,9 @@ export async function handle(req, env, now = Date.now()) {
 const DAILY = { m: { title: '🌤️ أذكار الصباح', body: 'طمأنينة القلب وتحصينًا من الشيطان والشرور' }, e: { title: '🌙 أذكار المساء', body: 'أرح قلبك وعقلك من ضجيج الحياة' },
   s: { title: '🌙 تذكير السحور', body: 'قوم قبل الفجر — السحور بركة' }, i: { title: '🌙 قرب الإفطار', body: 'لا تنسَ دعاء الإفطار: ذهب الظمأ وابتلت العروق' },
   a: { title: '🌙 العشر الأواخر', body: 'اجتهد في هذه الليالي، لعلها ليلة القدر' } };
+// Where each reminder lands when it is tapped: the app reads this from the push payload and opens
+// that screen, on a cold start too. Fixed reminders all point at their own adhkar or at Ramadan.
+const GO = { m: 'morning', e: 'evening', s: 'season', i: 'season', a: 'season' };
 // Custom dhikr reminders carry no text of the user's: they get a short nudge instead, and the line
 // changes from day to day (picked from the local date, so the same day always reads the same).
 const CUSTOM_BODIES = [
@@ -181,7 +184,7 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
           attempts++;
           let cst = 0;
           const di = dayIndex(dc.day);
-          try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: CUSTOM_BODIES[di % CUSTOM_BODIES.length], tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day }, env); } catch { cst = 0; }
+          try { cst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, { title: '📿 ذكرك اليومي', body: CUSTOM_BODIES[di % CUSTOM_BODIES.length], tag: 'adhkar-c-' + dc.item.idx + '-' + dc.day, go: 'mine' }, env); } catch { cst = 0; }
           if (cst === 404 || cst === 410) { await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run(); await env.DB.prepare('DELETE FROM custom WHERE sub_id=?').bind(r.id).run(); }
           else if (cst >= 200 && cst < 300) { sent++; s.last_sent_ms = now; await env.DB.prepare('UPDATE custom SET done_day=? WHERE sub_id=? AND idx=?').bind(dc.day, r.id, dc.item.idx).run(); await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0 WHERE id=?').bind(now, now, r.id).run(); }
           else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(retryAt(r, now), r.id).run();
@@ -204,8 +207,8 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
       }
       attempts++;
       const payload = (d.kind === 'fixed' || d.kind === 'fast')
-        ? { title: DAILY[d.period].title, body: DAILY[d.period].body, tag: 'adhkar-' + d.period + '-' + d.day }
-        : { title: TITLES[(Math.floor(now / 60000) * 7 + Math.floor(now / 3600000)) % TITLES.length], body: PHRASES[Math.floor(now / 60000) % PHRASES.length], tag: 'adhkar-i-' + Math.floor(now / 60000) };
+        ? { title: DAILY[d.period].title, body: DAILY[d.period].body, tag: 'adhkar-' + d.period + '-' + d.day, go: GO[d.period] || '' }
+        : { title: TITLES[(Math.floor(now / 60000) * 7 + Math.floor(now / 3600000)) % TITLES.length], body: PHRASES[Math.floor(now / 60000) % PHRASES.length], tag: 'adhkar-i-' + Math.floor(now / 60000), go: 'tas' };
       let st = 0;
       try { st = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, payload, env); } catch { st = 0; }
       if (st === 404 || st === 410) await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run();
