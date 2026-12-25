@@ -1,7 +1,7 @@
 :root{--bg:#f3eee4;--bg2:#ebe4d4;--card:#fbf8f1;--ink:#16302a;--mut:#7b8781;--acc:#17594a;--acc2:#2a7a66;--gold:#b48a3a;--line:rgba(22,48,42,.09);--tint:rgba(23,89,74,.09);--fs:30px;--sh:0 1px 2px rgba(22,48,42,.05),0 8px 24px rgba(22,48,42,.06)}
 body.dark{--bg:#0a1412;--bg2:#0e1c19;--card:#122320;--ink:#ecf2ee;--mut:#8aa097;--acc:#46b394;--acc2:#2f8f77;--gold:#d8b468;--line:rgba(255,255,255,.08);--tint:rgba(70,179,148,.12);--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",-apple-system,"Geeza Pro",sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",-apple-system,"Geeza Pro",sans-serif;overscroll-behavior:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
 #app{height:100%;max-width:560px;margin:0 auto;position:relative;overflow:hidden}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;animation:in .35s cubic-bezier(.2,.8,.2,1)}
@@ -597,8 +597,10 @@ body.dark .hdy-d i:not(.on){background:var(--track)}
 .hdy-rg{width:100%!important;height:100%!important}
 
 /* ===== v54: the app is exactly the visible viewport, and the season list ends with air ===== */
-#app{height:var(--app-h,100dvh)}
-@supports not (height:100dvh){#app{height:var(--app-h,100%)}}
+/* v73: the document itself must never scroll - a scrollable root is what lets the browser paint its
+   own bar over the content, and no CSS can style that one. The app box is the visible viewport
+   (dvh follows the phone's bars), and every list scrolls inside .main/.rbody/.sbody only. */
+#app{height:100%;height:100dvh}
 .season .sbody{padding:6px 16px calc(env(safe-area-inset-bottom) + 46px)}
 .season .note{margin-bottom:6px}
 
