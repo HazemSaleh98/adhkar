@@ -2,12 +2,19 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>أذكار</title>
+<script>/* first paint: put the saved theme on <html> before anything is drawn, so a dark-theme
+   cold start on iOS never flashes the light window colour. */
+try{var s=JSON.parse(localStorage.getItem('adhkar.v2')||'{}'),h=document.documentElement;
+h.className=((s.dark?'dark ':'')+(s.theme||'')).trim();
+if(s.dark){var M={t1:'#0b0a08',t2:'#140e0a',t3:'#060e18',t4:'#0b0e10',t5:'#120609',t6:'#04100e',t7:'#0d0713'};
+h.style.backgroundColor=M[s.theme]||'#0a1412';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',M[s.theme]||'#0a1412');}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="أذكار">
 <meta name="theme-color" content="#f3eee4">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=74"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=74">
-<link rel="preload" href="fonts/Rakkas-400-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=74"><link rel="stylesheet" href="style.css?v=74"></head><body>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=75"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=75">
+<link rel="preload" href="fonts/Rakkas-400-arabic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=75"><link rel="stylesheet" href="style.css?v=75"></head><body>
 <div id="app"></div><div id="toast"></div>
-<script src="data.js?v=74"></script><script src="icons.js?v=74"></script><script src="prayer.js?v=74"></script><script src="push.js?v=74"></script><script src="app.js?v=74"></script></body></html>
+<script src="data.js?v=75"></script><script src="icons.js?v=75"></script><script src="prayer.js?v=75"></script><script src="push.js?v=75"></script><script src="app.js?v=75"></script></body></html>
