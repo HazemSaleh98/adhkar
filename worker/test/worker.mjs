@@ -55,7 +55,7 @@ sq.exec('DELETE FROM subs'); const t = Date.UTC(2026, 10, 26, 10, 0);
 const s1 = await ck(await post('/subscribe', { subscription: sub('p'), settings: { interval: 1, from: '00:00', to: '23:59' } }), 200);
 const calls = [];
 assert.equal(await runCron(env, t, async (s, p) => { calls.push(p); return 201; }), 1);
-assert.deepEqual(Object.keys(calls[0]).sort(), ['body', 'tag', 'title']); assert.ok(['داوم على ذكر الله','لا تفتر عن ذكر الله','أكثر من ذكر الله','اذكر الله كثيرًا'].includes(calls[0].title));
+assert.deepEqual(Object.keys(calls[0]).sort(), ['body', 'go', 'tag', 'title']); assert.ok(['داوم على ذكر الله','لا تفتر عن ذكر الله','أكثر من ذكر الله','اذكر الله كثيرًا'].includes(calls[0].title));
 assert.equal(await runCron(env, t + 30000, async () => 201), 0);
 assert.equal(await runCron(env, t + 60000, async () => 201), 1);
 console.log('PASS cron: generic payload (title أذكار + dhikr), cadence');
@@ -93,9 +93,15 @@ console.log('PASS the next day it sends again');
 // fasting reminders only exist when the app asks for them: a location alone must not invent them
 sq.exec('DELETE FROM subs');
 const f1 = await ck(await post('/subscribe', { subscription: sub('f1'), settings: { lat: 30.0444, lon: 31.2357, method: 'egypt' } }), 200);
-let stray = 0;
-for (let m = 0; m < 1440; m++) stray += await runCron(env, Date.UTC(2026, 11, 23, 0, 0) + m * 60000, async () => 201);
-assert.equal(stray, 0); console.log('PASS no sahoor/iftar/last-ten-nights pushes outside Ramadan');
+const strayP = [];
+for (let m = 0; m < 1440; m++) await runCron(env, Date.UTC(2026, 11, 23, 0, 0) + m * 60000, async (s, p) => { strayP.push(p); return 201; });
+// 23 Dec 2026 is a Wednesday, so the only thing a location-only row gets is the fasting-night reminder
+// (on by default); sahoor, iftar and the last ten nights stay silent outside Ramadan.
+assert.equal(strayP.filter((p) => /^(سحور|إفطار|العشر)/.test(String(p.title))).length, 0);
+assert.equal(strayP.length, 1);
+assert.ok(String(strayP[0].tag).startsWith('adhkar-fast-'));
+assert.equal(strayP[0].title, 'بكرة الخميس ١٥ — يوم صيام وأيام بيض'); // 24 Dec 2026 = 15 Rajab, Thursday: both reasons, one notification
+console.log('PASS no sahoor/iftar/last-ten-nights pushes outside Ramadan (only the fasting night)');
 await ck(await post('/subscribe', { id: f1.id, token: f1.token, subscription: sub('f1'), settings: { lat: 30.0444, lon: 31.2357, method: 'egypt', sahoor: '04:45' } }), 200);
 let ramadan = 0;
 for (let m = 0; m < 1440; m++) ramadan += await runCron(env, Date.UTC(2026, 11, 23, 0, 0) + m * 60000, async () => 201);

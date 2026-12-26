@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS subs (
   sent_s TEXT NOT NULL DEFAULT '',             -- local day the sahoor reminder was actually pushed
   sent_i TEXT NOT NULL DEFAULT '',             -- local day the iftar reminder was actually pushed
   sent_a TEXT NOT NULL DEFAULT '',             -- local day the last-ten-nights reminder was actually pushed
+  fast_night INTEGER NOT NULL DEFAULT 1,    -- 1 = remind him the night before a voluntary fast
+  sent_f TEXT NOT NULL DEFAULT '',          -- local day the fasting-night reminder was pushed
   last_sent_ms INTEGER NOT NULL DEFAULT 0,
   last_ok_ms INTEGER NOT NULL,                -- last time the push service accepted a push (or creation)
   fail INTEGER NOT NULL DEFAULT 0,

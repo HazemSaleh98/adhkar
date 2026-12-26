@@ -1,5 +1,5 @@
 import { sendPush, b64u } from './webpush.js';
-import { isDue, dueCustom, localParts } from './schedule.js';
+import { isDue, dueCustom, localParts, fastNight, FAST_AFTER } from './schedule.js';
 import { calc } from './prayer.js';
 // Generic texts only: the server knows nothing about the user.
 const PHRASES = ['سبحان الله وبحمده، سبحان الله العظيم', 'أستغفر الله وأتوب إليه', 'لا حول ولا قوة إلا بالله', 'اللهم صلِّ وسلِّم على نبينا محمد', 'سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر'];
@@ -29,7 +29,7 @@ export function validate(b) {
   if (st.lon != null && !(typeof st.lon === 'number' && st.lon >= -180 && st.lon <= 180)) return 'bad lon';
   if (st.method != null && !['egypt', 'makkah', 'mwl', 'isna'].includes(st.method)) return 'bad method';
   for (const o of [st.moff, st.eoff]) if (o != null && !(Number.isInteger(o) && o >= -180 && o <= 180)) return 'bad offset';
-  for (const f of [st.mman, st.eman]) if (f != null && typeof f !== 'boolean') return 'bad flags';
+  for (const f of [st.mman, st.eman, st.fastnight]) if (f != null && typeof f !== 'boolean') return 'bad flags';
   for (const t of [st.from, st.to, st.morning, st.evening, st.sahoor, st.iftar, st.ashr]) if (t != null && !okTime(t)) return 'bad time';
   if (st.done != null && (typeof st.done !== 'object' || typeof st.done.m !== 'boolean' || typeof st.done.e !== 'boolean')) return 'bad done';
   if (st.custom != null) {
@@ -92,8 +92,8 @@ export async function handle(req, env, now = Date.now()) {
     st.lat == null ? null : st.lat, st.lon == null ? null : st.lon, st.method || null, st.moff || 0, st.eoff || 0, st.mman ? 1 : 0, st.eman ? 1 : 0];
   if (b.id != null) { // update an existing subscription (needs its secret)
     if (!idOk(b.id) || typeof b.token !== 'string') return json(env, { error: 'bad' }, 400);
-    const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,sahoor=?,iftar=?,ashr=?,done_m=?,done_e=?,lat=?,lon=?,method=?,moff=?,eoff=?,mman=?,eman=?,fail=0 WHERE id=? AND token_hash=?')
-      .bind(s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, b.id, await sha(b.token)).run();
+    const r = await env.DB.prepare('UPDATE subs SET endpoint=?,p256dh=?,auth=?,tz=?,interval=?,win_from=?,win_to=?,morning=?,evening=?,sahoor=?,iftar=?,ashr=?,done_m=?,done_e=?,lat=?,lon=?,method=?,moff=?,eoff=?,mman=?,eman=?,fast_night=COALESCE(?,fast_night),fail=0 WHERE id=? AND token_hash=?')
+      .bind(s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, st.fastnight == null ? null : (st.fastnight ? 1 : 0), b.id, await sha(b.token)).run();
     if (!(r && r.meta && r.meta.changes)) return json(env, { error: 'unknown subscription' }, 404);
     await putCustom(env, b.id, st.custom || []);
     return json(env, { ok: true });
@@ -103,8 +103,8 @@ export async function handle(req, env, now = Date.now()) {
   const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM subs').first();
   if (cnt && cnt.n >= (+env.MAX_SUBS || 100)) return json(env, { error: 'full' }, 503);
   const id = rnd(16), token = rnd(32);
-  await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,sahoor,iftar,ashr,done_m,done_e,lat,lon,method,moff,eoff,mman,eman,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-    .bind(id, await sha(token), s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, now, now).run();
+  await env.DB.prepare('INSERT INTO subs (id,token_hash,endpoint,p256dh,auth,tz,interval,win_from,win_to,morning,evening,sahoor,iftar,ashr,done_m,done_e,lat,lon,method,moff,eoff,mman,eman,fast_night,last_ok_ms,created_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+    .bind(id, await sha(token), s.endpoint, s.keys.p256dh, s.keys.auth, ...vals, st.fastnight === false ? 0 : 1, now, now).run();
   await putCustom(env, id, st.custom || []);
   return json(env, { ok: true, id, token });
 }
@@ -115,6 +115,28 @@ const DAILY = { m: { title: '🌤️ أذكار الصباح', body: 'طمأني
 // Where each reminder lands when it is tapped: the app reads this from the push payload and opens
 // that screen, on a cold start too. Fixed reminders all point at their own adhkar or at Ramadan.
 const GO = { m: 'morning', e: 'evening', s: 'season', i: 'season', a: 'season' };
+// The night before a voluntary fast. Wording agreed with him, each line a hadith he approved:
+// Tirmidhi 747 (hasan), Bukhari 1904 / Muslim 1151, Bukhari 1178 / Muslim 721.
+const FAST_TEXTS = [
+  'تُعرض الأعمال يوم الاثنين والخميس، فأحبُّ أن يُعرض عملي وأنا صائم.',
+  'كل عمل ابن آدم له إلا الصيام؛ فإنه لي وأنا أجزي به.',
+  'أوصاني خليلي ﷺ بصيام ثلاثة أيام من كل شهر، وركعتي الضحى، وأن أوتر قبل أن أنام.',
+];
+const WHITE_TEXT = 'أمرنا رسول الله ﷺ أن نصوم ثلاثة أيام البيض: ١٣ و١٤ و١٥ من الشهر.';
+const DAY_NAME = { 1: 'الاثنين', 4: 'الخميس' };
+const arNum = (n) => String(n).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[+x]);
+function fastPayload(f) {
+  const name = DAY_NAME[f.w] || '';
+  const title = f.white && f.monThu ? `بكرة ${name} ${arNum(f.h.d)} — يوم صيام وأيام بيض`
+    : f.white ? `بكرة ${arNum(f.h.d)} — من الأيام البيض`
+    : `بكرة ${name} — يوم صيام`;
+  // The rotation is picked from the date itself, so the same night always reads the same, and
+  // counted in fast nights (two a week) so two consecutive fasts never repeat a line.
+  const ord = Math.floor(Date.UTC(f.y, f.m - 1, f.d) / 864e5);
+  const night = Math.floor((ord + 3) / 7) * 2 + (f.w === 1 ? 0 : 1);
+  const body = f.white ? WHITE_TEXT : FAST_TEXTS[night % FAST_TEXTS.length];
+  return { title, body, tag: 'adhkar-fast-' + f.day };
+}
 // Custom dhikr reminders carry no text of the user's: they get a short nudge instead, and the line
 // changes from day to day (picked from the local date, so the same day always reads the same).
 const CUSTOM_BODIES = [
@@ -134,7 +156,7 @@ const MAX_PER_RUN = 2;
 const retryAt = (r, now) => (r.interval > 0 ? now - r.interval * 60000 + Math.min(r.interval, 5) * 60000 : now);
 // Everything this row is due for, from the row plus the sun for its own day.
 function subState(r, now) {
-  let morning = r.morning, evening = r.evening, sahoor = r.sahoor, iftar = r.iftar, ashr = r.ashr;
+  let morning = r.morning, evening = r.evening, sahoor = r.sahoor, iftar = r.iftar, ashr = r.ashr, maghribMin = null;
   // Rows created before morning/evening existed keep their two daily times from the legacy `fixed` list.
   if (!morning && !evening) { try { const f = JSON.parse(r.fixed || '[]'); if (Array.isArray(f)) { morning = f[0] || null; evening = f[1] || null; } } catch { /* ignore */ } }
   // With a place on file, the reminder times come from the sun for this very day: Fajr+15 for the
@@ -145,6 +167,7 @@ function subState(r, now) {
     try {
       const lp = localParts(now, r.tz || 'Africa/Cairo');
       const t = calc(lp.y, lp.mo, lp.d, r.lat, r.lon, r.tz || 'Africa/Cairo', r.method || 'egypt').t;
+      maghribMin = t.maghrib;
       const hm = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
       // Only move a reminder that is switched on: a null time means he turned it off, and a
       // location on file must never switch it back on for him.
@@ -156,6 +179,7 @@ function subState(r, now) {
     } catch { /* keep the stored times */ }
   }
   return { tz: r.tz, interval: r.interval, from: r.win_from, to: r.win_to, morning, evening, sahoor, iftar, ashr,
+    maghrib: maghribMin, fast: !!r.fast_night, sent_f: r.sent_f || '',
     done_m: r.done_m || '', done_e: r.done_e || '', done_s: r.done_s || '', done_i: r.done_i || '', done_a: r.done_a || '',
     sent_m: r.sent_m || '', sent_e: r.sent_e || '', sent_s: r.sent_s || '', sent_i: r.sent_i || '', sent_a: r.sent_a || '',
     last_sent_ms: r.last_sent_ms };
@@ -191,6 +215,17 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
           continue;
         }
       }
+      // The night before a voluntary fast: Monday, Thursday, or one of the white days.
+      const fn = pass === 'fixed' ? fastNight(s, now) : null;
+      if (fn) {
+        attempts++;
+        let fst = 0;
+        try { fst = await send({ endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth }, fastPayload(fn), env); } catch { fst = 0; }
+        if (fst === 404 || fst === 410) await env.DB.prepare('DELETE FROM subs WHERE id=?').bind(r.id).run();
+        else if (fst >= 200 && fst < 300) { sent++; s.sent_f = fn.day; await env.DB.prepare('UPDATE subs SET last_sent_ms=?,last_ok_ms=?,fail=0,sent_f=? WHERE id=?').bind(now, now, fn.day, r.id).run(); }
+        else await env.DB.prepare('UPDATE subs SET fail=fail+1,last_sent_ms=? WHERE id=?').bind(retryAt(r, now), r.id).run();
+        continue;
+      }
       const d = isDue(s, now); if (!d.due) continue;
       if ((pass === 'fixed') !== (d.kind !== 'interval')) continue;
       // Never let the every-N-minutes dhikr land right before a fixed reminder: he would get two
@@ -203,7 +238,9 @@ export async function runCron(env, now = Date.now(), send = sendPush) {
           const diff = h * 60 + mi - lp.min;
           return diff >= 0 && diff <= 5;
         });
-        if (clash) continue;
+        // The fasting-night reminder is a fixed one too, so the cadence must not land beside it.
+        const fastAt = s.fast && s.maghrib != null ? s.maghrib + FAST_AFTER : null;
+        if (clash || (fastAt != null && fastAt - lp.min >= 0 && fastAt - lp.min <= 5)) continue;
       }
       attempts++;
       const payload = (d.kind === 'fixed' || d.kind === 'fast')

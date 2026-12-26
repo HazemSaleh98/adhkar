@@ -3,7 +3,7 @@ var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
+ return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 /* themes shipped in v51: night-gold is the default the app opens with */
 var THEMES=[['t1','ليل وذهبي'],['t2','كريمي وبنّي'],['t3','أزرق ليلي'],['t4','فضي'],['t5','نبيتي'],['t6','فيروزي'],['t7','بنفسجي'],['t8','زيتوني']];
@@ -390,6 +390,7 @@ function pushCfg(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),c=
   mman:S.m.auto===false,eman:S.e.auto===false,
   sahoor:fast?hhmm(P.t.fajr-30):null,iftar:fast?hhmm(P.t.maghrib-10):null,ashr:ashr?hhmm(P.t.isha):null,
   lat:c[2],lon:c[3],method:c[5],moff:0,eoff:0,
+  fastnight:S.fast.on!==false,
   done:{m:mp.n>0&&mp.done>=mp.n,e:ep.n>0&&ep.done>=ep.n},
   custom:mineList().filter(function(x){return x.m==='d'&&x.tm}).map(function(x){return {i:x.i,t:x.tm}})}}
 function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
@@ -404,7 +405,7 @@ function pushStateTxt(){var P=window.AdhkarPush;if(!P)return 'مش متاحة';
  return m[st]||m.inactive}
 function setView(){var iv=S.iv;
  return '<h1 class="h1">الإعدادات</h1>'+
- '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+timeRow('m','الوقت','clock',S.m.auto!==false,S.m.t)+row('sunset','أذكار المساء',sw('e.on',S.e.on))+timeRow('e','الوقت','clock',S.e.auto!==false,S.e.t)+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
+ '<div class="sec">التذكيرات</div><div class="list st">'+row('sunrise','أذكار الصباح',sw('m.on',S.m.on))+timeRow('m','الوقت','clock',S.m.auto!==false,S.m.t)+row('sunset','أذكار المساء',sw('e.on',S.e.on))+timeRow('e','الوقت','clock',S.e.auto!==false,S.e.t)+row('moon','تذكير ليلة الصيام',sw('fast.on',S.fast.on))+row('mosque','تذكير بعد كل صلاة',sw('pr.on',S.pr.on))+'</div>'+
  '<div class="sec">ذكر كل فترة</div><div class="list st">'+row('bell','تفعيل',sw('iv.on',iv.on))+row('clock','كل','<select data-k="iv.min">'+[1,5,10,15,20,30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(iv.min==m?' selected':'')+'>'+an(m)+' دقيقة</option>'}).join('')+'</select>')+row('sun','من','<input type="time" data-k="iv.from" value="'+iv.from+'">')+row('moon','إلى','<input type="time" data-k="iv.to" value="'+iv.to+'">')+row('bell','صوت التنبيه',sw('snd',S.snd))+row('beads','صوت العدّ',sw('tick',S.tick))+row('clock','إبقاء الشاشة مفتوحة',sw('wl',S.wl))+'</div>'+
  '<div class="sec">صوت العدّ</div><div class="list st">'+[['tick','الحالي','نبضة قصيرة، زي الأول'],['bead','سبحة','خرزة سبحة حقيقية'],['pen','زرار','زرار بلاستيك زي عدّاد السبحة'],['bead2','سبحة أغمق','نفس الخرزة بنغمة أعمق']].map(function(x){var on=(S.tickSnd||'tick')===x[0];return '<button class="it" data-snd="'+x[0]+'"><div class="ib">'+IC(x[0]==='tick'?'bell':'beads',22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+x[2]+'</span></div><div class="e">'+(on?IC('check',18):IC('chev',16))+'</div></button>'}).join('')+'</div>'+
  '<div class="sec">الإشعارات</div><div class="list st"><label><span class="l"><span class="ib">'+IC('bell',18)+'</span>الحالة</span><span id="pstate" style="font-size:12px;line-height:1.5;max-width:58%;text-align:left;color:var(--mut)">'+pushStateTxt()+'</span></label><button class="it" data-perm="1"><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>السماح بالإشعارات</b><span id="pst">'+permTxt()+'</span></div></button><button class="it" data-test="1"><div class="ib">'+IC('check',22)+'</div><div class="t"><b>جرّب إشعار الآن</b><span id="tst"></span></div></button></div>'+
@@ -413,7 +414,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٦ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٨ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd();imsTick()},20000);
@@ -563,7 +564,7 @@ function bind(){
   if(p.length===2)S[p[0]][p[1]]=v;else S[p[0]]=v;if(p[0]==='iv')S.next=0;
   /* a time he set by hand wins and stays: the daily prayer-time refresh leaves it alone */
   if(p[0]==='m'||p[0]==='e'){if(p[1]==='t')S[p[0]].auto=false;save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}return}
-  save();if(window.AdhkarPush&&p[0] in {m:1,e:1,iv:1})AdhkarPush.sync(pushCfg());if(i.type==='range'){document.documentElement.style.setProperty('--fs',S.fs+'px')}else if(p[0]==='dark')render()}});
+  save();if(window.AdhkarPush&&p[0] in {m:1,e:1,iv:1,fast:1})AdhkarPush.sync(pushCfg());if(i.type==='range'){document.documentElement.style.setProperty('--fs',S.fs+'px')}else if(p[0]==='dark')render()}});
  document.querySelectorAll('[data-auto]').forEach(function(b){b.onclick=function(){var k=b.dataset.auto,P=ptoday();S[k].auto=true;S[k].t=(k==='m')?hhmm(P.t.fajr+15):hhmm(P.t.maghrib);save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}toast('رجع للتلقائي')}});
  var pm=document.querySelector('[data-perm]');if(pm)pm.onclick=function(){if(!('Notification' in window)){toast('أضف التطبيق للشاشة الرئيسية الأول');return}Notification.requestPermission().then(function(){var e=$('#pst');if(e)e.textContent=permTxt()})};
  var bg=document.querySelector('[data-bgp]');if(bg)bg.onclick=function(){var P=window.AdhkarPush;if(!P||!P.available())return;var go=P.active()?P.disable():P.enable(pushCfg());go.then(function(r){var m={install:'أضف التطبيق للشاشة الرئيسية وافتحه منها الأول',denied:'الإشعارات مرفوضة، فعّلها من إعدادات الآيفون',server:'السيرفر مش متاح دلوقتي، جرّب بعدين',error:'حصل خطأ، جرّب تاني',unsupported:'المتصفح ده مش بيدعم الإشعارات'};if(r&&r.ok)toast(P.active()?'تم تفعيل الإشعارات':'تم الإلغاء وحذف بياناتك من السيرفر');else toast((r&&m[r.why])||'ماتمش، جرّب تاني');render()})};

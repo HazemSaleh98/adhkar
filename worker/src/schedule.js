@@ -1,4 +1,5 @@
 // Pure scheduling logic: is a subscription due at `nowMs`?
+import { hijriFromGregorian, nextDay, weekday } from './hijri.js';
 export function localParts(nowMs, tz) {
   const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit' });
   const o = {}; for (const p of f.formatToParts(new Date(nowMs))) o[p.type] = p.value;
@@ -35,4 +36,33 @@ export function dueCustom(items, nowMs, tz) {
   const { day, min } = localParts(nowMs, tz || 'Africa/Cairo');
   for (const it of items) if (it && it.t) { const a = toMin(it.t); if (min >= a && min <= a + GRACE && it.done_day !== day) return { item: it, day }; }
   return null;
+}
+
+// The voluntary fasts: Monday, Thursday, and the three white days (13, 14, 15 of the month).
+// Nothing on Ramadan (he fasts anyway), and nothing on a day fasting is not allowed:
+// Eid al-Fitr, Eid al-Adha, and the days of Tashreeq (11-13 Dhul-Hijjah).
+export function fastDay(gy, gm, gd) {
+  const h = hijriFromGregorian(gy, gm, gd);
+  if (!h || h.m === 9) return null;
+  if (h.m === 10 && h.d === 1) return null;
+  if (h.m === 12 && h.d >= 10 && h.d <= 13) return null;
+  const w = weekday(gy, gm, gd);
+  const white = h.d >= 13 && h.d <= 15;
+  const monThu = w === 1 || w === 4;
+  if (!white && !monThu) return null;
+  return { h, w, white, monThu, y: gy, m: gm, d: gd };
+}
+// How long after Maghrib the night-before reminder goes out: the evening adhkar reminder already
+// lands at Maghrib itself, and two notifications a minute apart for the same thing is noise.
+export const FAST_AFTER = 60;
+// Is tonight the night before a fast day, at the minute this reminder goes out?
+export function fastNight(s, nowMs) {
+  if (!s.fast || s.maghrib == null) return null;
+  const { day, min, y, mo, d } = localParts(nowMs, s.tz || 'Africa/Cairo');
+  const at = s.maghrib + FAST_AFTER;
+  if (!(min >= at && min <= at + GRACE)) return null;
+  if (s.sent_f === day) return null;
+  const t = nextDay(y, mo, d);
+  const f = fastDay(t.y, t.m, t.d);
+  return f ? { day, ...f } : null;
 }
