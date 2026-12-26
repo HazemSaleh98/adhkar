@@ -88,19 +88,35 @@ function state(){
   if(!st())return (('Notification' in window)&&Notification.permission==='granted')?'granted':'default';
   return 'on';
 }
-// If the app was reinstalled or its storage cleared, the phone may still hold a live push
-// subscription while the server has no row for it. Register it again on launch, without asking.
+// Runs on every launch, with no tap: keeps this phone and the server in agreement.
+// - the server forgot this phone (its row was deleted as invalid) -> register again
+// - the phone lost its push subscription -> subscribe again
+// - the phone holds nothing but permission is granted -> register
+// A tap is only needed the first time, when the permission prompt has to be shown.
 async function recover(cfg){
-  if(!PUSH_API||!supported()||!standalone())return;
-  if(!('Notification' in window)||Notification.permission!=='granted')return;
-  if(st())return;
-  try{
-    var reg=await navigator.serviceWorker.ready;
-    var sub=await reg.pushManager.getSubscription();
-    if(!sub){var k=(await (await fetch(PUSH_API+'/vapid-public')).json()).key;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
-    var r=await post('/subscribe',{subscription:sub.toJSON(),settings:cfg||{}});
-    if(r.ok){var j=await r.json();if(j&&j.id)put({id:j.id,token:j.token})}
-  }catch(e){}
+ if(!PUSH_API||!supported()||!standalone())return;
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ try{
+  var reg=await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription();
+  var s=st();
+  // The server is the truth: ask it whether this phone is still on its list. No notification is sent.
+  if(s&&sub){
+   var r=await post('/subscribe',{id:s.id,token:s.token,subscription:sub.toJSON(),settings:cfg||{}});
+   if(r.status!==404)return;   // it knows us, or it is having a moment: leave it alone
+   put(null);
+  }
+  if(!sub){var k=(await (await fetch(PUSH_API+'/vapid-public')).json()).key;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
+  var r2=await post('/subscribe',{subscription:sub.toJSON(),settings:cfg||{}});
+  // Another row still holds this endpoint: drop it and subscribe afresh.
+  if(r2.status===409){
+   try{await sub.unsubscribe()}catch(e){}
+   var k2=(await (await fetch(PUSH_API+'/vapid-public')).json()).key;
+   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k2)});
+   r2=await post('/subscribe',{subscription:sub.toJSON(),settings:cfg||{}});
+  }
+  if(r2.ok){var j=await r2.json();if(j&&j.id)put({id:j.id,token:j.token})}
+ }catch(e){}
 }
 window.AdhkarPush={enable:enable,disable:disable,sync:sync,test:test,state:state,recover:recover,supported:supported,standalone:standalone,available:available,active:active};
 })();
