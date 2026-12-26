@@ -93,7 +93,9 @@ var SD={
     wird:[['sawm','🍽️ صيام','اليوم','اليوم','sun'],['qur','📖 قرآن','٢٠ صفحة (ختمة)','٢٠','book'],['qiy','🕌 قيام','التراويح + التهجد','ليلة','moon'],['sdq','💧 صدقة','إفطار صائم','يومي','coin'],['ist','🤲 استغفار','١٠٠ مرة','١٠٠','beads']],
     rows:[['🍽️ أذكار الصيام','السحور والإفطار','rm_sawm','sun'],['🕌 قيام الليل والتراويح','قنوت الوتر','rm_qiyam','moon'],['🤲 العشر الأواخر وليلة القدر','دعاء العفو','rm_ashr','moon'],['📖 ختمة القرآن','٢٠ صفحة يوميًا','quran','book'],['🤲 أذكار الاستغفار','ورد رمضان','rj_ghufran','beads']]}
 };
-function devNow(){var m=(location.search||'').match(/[?&]d=(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12,0,0);return new Date()}
+/* ?d= و?t= للاستعراض: بناخد الاستعلام وقت التحميل، لأن الـdeep link بيمسحه بعد أول رسم. */
+var DEVQ=(function(){try{return location.search||''}catch(e){return ''}})();
+function devNow(){var m=DEVQ.match(/[?&]d=(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12,0,0);return new Date()}
 function monthNow(){var h=hijri(devNow());return (h.m>=7&&h.m<=9)?h.m:0}
 function daysTo(tm){var d=devNow(),i=0;for(;i<420;i++){if(hijri(new Date(d.getTime()+i*864e5)).m===tm)return i}return 0}
 function daysLeft(){var d=devNow(),m=hijri(d).m,i=1;for(;i<40;i++){if(hijri(new Date(d.getTime()+i*864e5)).m!==m)return i-1}return 0}
@@ -131,6 +133,7 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
     '<div class="sbig"><div class="snum">'+(m===9?an(daysLeft()):an(daysTo(9)))+'</div><div class="sunit">'+(m===9?'يومًا باقية من رمضان':'يومًا على رمضان')+'</div></div>'+
     '<div class="ssub">'+an(h.d)+' '+SD[m].n+' '+an(h.y)+' هـ · '+(m===9?'الشهر الكريم':'باقي '+an(daysLeft())+' يومًا في '+d.n)+'</div>'+
     '<div class="strack">'+track+'</div></div>'+
+   '<button class="imsbtn" data-go="ims"><span class="ii">'+IC('moon',20)+'</span><span><b>إمساكية رمضان</b><small>'+city()[1]+' · الإمساك والإفطار لكل يوم</small></span><span class="ie">'+IC('chev',16)+'</span></button>'+
    '<div class="stabs">'+[7,8,9].map(function(x){return '<button class="'+(x===m?'on':'')+'" data-smonth="'+x+'">'+SD[x].n+'</button>'}).join('')+'</div>'+
    '<div class="scard2"><div class="sch"><b>ورد اليوم</b><span class="streak">'+an(r.streak)+' أيام متتالية</span></div>'+wrows+
     '<div class="pbar"><i style="width:'+Math.round(f*100)+'%"></i></div>'+
@@ -140,6 +143,69 @@ function seasonView(){var m=monthNow()||(+S.sm)||7;if(!SD[m])m=7;S.sm=m;
    '<p class="note">الأذكار من حصن المسلم</p>'+
   '</div></div>';
  return hh}
+
+/* ===== إمساكية رمضان ===== */
+var IMS=10; /* دقائق الإمساك قبل الفجر */
+var WDAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var GMON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+/* الشهر الحالي أو القادم: أول يوم وعدد الأيام حسب تقويم أم القرى (نفس تقويم التطبيق). */
+function ramInfo(){
+ var d=devNow(),i,x,s=null;
+ for(i=-40;i<420;i++){x=new Date(d.getTime()+i*864e5);if(hijri(x).m===9){s=x;break}}
+ if(!s)return null;
+ while(hijri(new Date(s.getTime()-864e5)).m===9)s=new Date(s.getTime()-864e5);
+ var len=0;for(i=0;i<40;i++){if(hijri(new Date(s.getTime()+i*864e5)).m!==9)break;len++}
+ return {start:s,len:len,year:hijri(s).y};
+}
+function imsTimes(dt){var p=ptimes(dt.getFullYear(),dt.getMonth()+1,dt.getDate());return {i:p.t.fajr-IMS,f:p.t.maghrib}}
+/* للاستعراض فقط: ?d=YYYY-MM-DD يثبّت اليوم، و?t=HH:MM يثبّت الساعة، عشان تشوف شكل الإمساكية في أي يوم. */
+function devMin(){if(!/[?&]d=/.test(DEVQ))return PT.nowIn(city()[4]).min;
+ var t=DEVQ.match(/[?&]t=(\d{1,2}):(\d{2})/);return t?(+t[1]*60+ +t[2]):720}
+function imsView(){
+ var R=ramInfo(),c=city(),todayK=dkey(devNow()),now=devMin();
+ if(!R)return '<div class="scr imx"><div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>إمساكية رمضان</h3><span style="width:42px"></span></div><div class="sbody"><p class="note">تعذّر حساب الشهر.</p></div></div>';
+ var rows='',cur=null;
+ for(var i=0;i<R.len;i++){
+  var dt=new Date(R.start.getTime()+i*864e5),hd=hijri(dt),t=imsTimes(dt),isT=dkey(dt)===todayK;
+  if(isT)cur={dt:dt,hd:hd,t:t};
+  var last10=hd.d>=21,odd=last10&&hd.d%2===1;
+  rows+='<div class="imr'+(isT?' on':'')+(dt.getDay()===5?' fri':'')+(last10?' last10':'')+'">'+
+   '<span class="imd"><b>'+an(hd.d)+'</b><span><small>'+WDAYS[dt.getDay()]+'</small><em>'+an(dt.getDate())+' '+GMON[dt.getMonth()]+(odd?' ✦':'')+'</em></span></span>'+
+   '<span class="imt">'+fmtT(t.i)+'</span><span class="imt">'+fmtT(t.f)+'</span></div>';
+ }
+ var hero,cd=0,f=0,txt='';
+ if(cur){
+  var span=cur.t.f-cur.t.i;
+  if(now<cur.t.i){f=0;cd=cur.t.i-now;txt='على الإمساك'}
+  else if(now<cur.t.f){f=(now-cur.t.i)/span;cd=cur.t.f-now;txt='على الإفطار'}
+  else {f=1;cd=1440-now+cur.t.i;txt='على إمساك بكرة'}
+  hero='<div class="ihero"><div class="ih-row"><div><div class="ih-name">رمضان '+an(R.year)+' هـ</div><div class="ih-sub">'+an(R.len)+' يومًا · يبدأ '+WDAYS[R.start.getDay()]+' '+an(R.start.getDate())+' '+GMON[R.start.getMonth()]+'</div></div>'+
+   '<div class="ih-pin">'+IC('pin',13)+c[1]+'</div></div>'+
+   '<div class="ih-today">اليوم <b>'+an(cur.hd.d)+'</b> رمضان · '+WDAYS[cur.dt.getDay()]+' '+an(cur.dt.getDate())+' '+GMON[cur.dt.getMonth()]+'</div>'+
+   '<div class="itimes"><div class="ibox"><small>الإمساك</small><b>'+fmtT(cur.t.i).replace(/ (ص|م)$/,'')+'</b><i>'+fmtT(cur.t.i).slice(-1)+'</i></div>'+
+   '<div class="ibox"><small>الإفطار</small><b>'+fmtT(cur.t.f).replace(/ (ص|م)$/,'')+'</b><i>'+fmtT(cur.t.f).slice(-1)+'</i></div></div>'+
+   '<div class="icd"><span>باقي <b>'+fmtLeft(cd)+'</b> '+txt+'</span><div class="ibar"><i style="width:'+Math.round(Math.max(0,Math.min(1,f))*100)+'%"></i></div></div></div>';
+ }else{
+  var d1=imsTimes(R.start),to=Math.round((R.start-devNow())/864e5);
+  hero='<div class="ihero"><div class="ih-row"><div><div class="ih-name">رمضان '+an(R.year)+' هـ</div><div class="ih-sub">'+an(R.len)+' يومًا · يبدأ '+WDAYS[R.start.getDay()]+' '+an(R.start.getDate())+' '+GMON[R.start.getMonth()]+'</div></div>'+
+   '<div class="ih-pin">'+IC('pin',13)+c[1]+'</div></div>'+
+   '<div class="ih-today">باقي <b>'+an(to)+'</b> يوم على رمضان · أول يوم '+WDAYS[R.start.getDay()]+' '+an(R.start.getDate())+' '+GMON[R.start.getMonth()]+'</div>'+
+   '<div class="itimes"><div class="ibox"><small>إمساك أول يوم</small><b>'+fmtT(d1.i).replace(/ (ص|م)$/,'')+'</b><i>'+fmtT(d1.i).slice(-1)+'</i></div>'+
+   '<div class="ibox"><small>إفطار أول يوم</small><b>'+fmtT(d1.f).replace(/ (ص|م)$/,'')+'</b><i>'+fmtT(d1.f).slice(-1)+'</i></div></div></div>';
+ }
+ var h='<div class="scr imx"><div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>إمساكية رمضان</h3><button class="cb" data-go="pray" aria-label="مواقيت الصلاة">'+IC('mosque',18)+'</button></div>'+
+  '<div class="sbody">'+hero+
+  '<div class="sec">كل أيام رمضان</div>'+
+  '<div class="imtab"><div class="imh"><span>اليوم</span><span>الإمساك</span><span>الإفطار</span></div>'+rows+'</div>'+
+  '<p class="note">الإمساك قبل الفجر بـ'+an(IMS)+' دقائق · المواقيت محسوبة لمدينة '+c[1]+' بطريقة '+ptimes(devNow().getFullYear(),devNow().getMonth()+1,devNow().getDate()).method+' · تواريخ الشهر حسب تقويم أم القرى، ورمضان قد يبدأ يومًا قبله أو بعده حسب الرؤية.</p>'+
+  '</div></div>';
+ return h;
+}
+function imsTick(){if(view.t!=='ims')return;var R=ramInfo();if(!R)return;var c=city(),now=devMin(),k=dkey(devNow()),el=document.querySelector('.icd span');
+ if(!el)return;for(var i=0;i<R.len;i++){var dt=new Date(R.start.getTime()+i*864e5);if(dkey(dt)!==k)continue;
+  var t=imsTimes(dt),cd,txt;
+  if(now<t.i){cd=t.i-now;txt='على الإمساك'}else if(now<t.f){cd=t.f-now;txt='على الإفطار'}else{cd=1440-now+t.i;txt='على إمساك بكرة'}
+  el.innerHTML='باقي <b>'+fmtLeft(cd)+'</b> '+txt;var bar=document.querySelector('.ibar i');if(bar){var span=t.f-t.i;bar.style.width=Math.round(Math.max(0,Math.min(1,now<t.i?0:(now<t.f?(now-t.i)/span:1)))*100)+'%'}return}}
 
 /* ---- ui ---- */
 function ring(sz,sw,f,col,tr){var r=(sz-sw)/2,c=2*Math.PI*r;f=Math.max(0,Math.min(1,f));return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+(tr||'rgba(255,255,255,.22)')+'" stroke-width="'+sw+'"/><circle class="pr" cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-f)+'" style="transition:stroke-dashoffset .35s ease"/></svg>'}
@@ -183,6 +249,7 @@ function goTo(g){
  if(!g)return false;
  if(g==='morning'||g==='evening'||g==='sleep'||g==='wake'||g==='prayer'||g==='daily'||g==='quran'){view={t:'read',id:g,i:firstUnread(g)}}
  else if(g==='season'){view={t:'season'}}
+ else if(g==='ims'){view={t:'ims'}}
  else if(g==='mine'){view={t:'mine'}}
  else if(g==='home'||g==='pray'||g==='tas'||g==='stat'||g==='set'||g==='fav'){view={t:g}}
  else return false;
@@ -213,7 +280,7 @@ function render(){
  var keep=view.t,m0=document.querySelector('.main'),r0=document.querySelector('.rbody'),c0=document.querySelector('.mc');
  var sc={main:m0?m0.scrollTop:0,rbody:r0?r0.scrollTop:0,mc:c0?c0.scrollTop:0};
  var h;
- if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView,fav:favView};h='<div class="scr"><div class="main"'+(view.t==='tas'?' data-tapall="tas"':'')+'>'+V[view.t]()+'</div>'+tabs()+'</div>'}
+ if(view.t==='read'){h=readView()}else if(view.t==='season'){h=seasonView()}else if(view.t==='ims'){h=imsView()}else if(view.t==='mine'){h=mineView()}else if(view.t==='mineadd'){h=mineAddView()}else if(view.t==='minec'){h=mineCView()}else{var V={home:home,pray:prayView,tas:tasView,stat:statView,set:setView,fav:favView};h='<div class="scr"><div class="main"'+(view.t==='tas'?' data-tapall="tas"':'')+'>'+V[view.t]()+'</div>'+tabs()+'</div>'}
  syncHist();$('#app').innerHTML=h;bind();cd();
  if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
   if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}
@@ -346,10 +413,10 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٥ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٦ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
-setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
+setInterval(function(){if(view.t==='home'||view.t==='pray')cd();imsTick()},20000);
 function advance(){view.i++;render()}
 /* ---- share card ---- */
 function wrapLines(ctx,text,maxW){var out=[];text.split('\n').forEach(function(par){var w=par.split(/\s+/),line='';w.forEach(function(x){var t=line?line+' '+x:x;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=x}else line=t});if(line)out.push(line)});return out}

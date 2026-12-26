@@ -654,3 +654,47 @@ body.dark .hdy-d i:not(.on){background:var(--track)}
    scrolling itself is untouched. */
 *{scrollbar-width:none;-ms-overflow-style:none}
 ::-webkit-scrollbar{width:0;height:0;display:none;background:transparent}
+
+/* ===== إمساكية رمضان ===== */
+.imx .sbody{flex:1 1 auto;display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 16px calc(env(safe-area-inset-bottom) + 26px);position:relative;z-index:1}
+.ihero{margin:10px 14px 0;border-radius:24px;padding:16px;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);box-shadow:var(--sh);position:relative;overflow:hidden}
+.ihero:before{content:'';position:absolute;inset:-40% -30% auto auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,var(--tint),transparent 68%);pointer-events:none}
+.ih-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative}
+.ih-name{font-size:19px;font-weight:700;color:var(--ink);letter-spacing:0}
+.ih-sub{font-size:12px;color:var(--mut);margin-top:3px}
+.ih-pin{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--gold);border:1px solid var(--line);background:var(--tint);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.ih-today{margin-top:14px;font-size:13.5px;color:var(--mut)}
+.ih-today b{color:var(--ink);font-size:15px}
+.itimes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ibox{background:var(--tint);border:1px solid var(--line);border-radius:18px;padding:11px 8px 9px;text-align:center}
+.ibox small{display:block;font-size:11.5px;color:var(--mut);margin-bottom:5px}
+.ibox b{font-size:27px;font-weight:700;color:var(--ink);letter-spacing:.5px}
+.ibox i{font-style:normal;font-size:12px;color:var(--gold);margin-inline-start:4px}
+.icd{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut)}
+.icd b{color:var(--gold);font-size:13.5px}
+.ibar{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.ibar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--acc2));transition:width .4s ease}
+.imtab{margin:10px 14px 0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:visible}
+.imh{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;padding:10px 14px;font-size:11.5px;color:var(--mut);background:var(--bg2);border-radius:18px 18px 0 0;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.imh span:not(:first-child){text-align:center}
+.imr{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.imr:first-of-type{border-top:0}
+.imd{display:flex;align-items:center;gap:9px;min-width:0}
+.imd>b{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--tint);font-size:13.5px;font-weight:700;color:var(--ink)}
+.imd>span{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.imd small{font-size:12px;color:var(--ink);opacity:.9}
+.imd em{font-style:normal;font-size:10.5px;color:var(--mut)}
+.imr.last10 .imd>b{box-shadow:inset 0 0 0 1px var(--gold)}
+.imr.last10 .imd em{color:var(--gold)}
+.imr.on.last10 .imd>b{box-shadow:none}
+.imt{text-align:center;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.imr.fri .imt{color:var(--acc2)}
+.imr.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--gold)}
+.imr.on .imd>b{background:var(--gold);color:var(--bg)}
+.imr.on .imt{font-weight:700;color:var(--gold)}
+.imx .note{margin:12px 18px 0;line-height:1.7}
+.imsbtn{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);margin:12px 14px 0;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:start}
+.imsbtn .ii{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--tint);color:var(--gold)}
+.imsbtn b{display:block;font-size:15px}
+.imsbtn small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.imsbtn .ie{margin-inline-start:auto;color:var(--mut)}
