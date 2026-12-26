@@ -200,7 +200,12 @@ function deepLink(){var m=(location.search+'&'+location.hash).match(/[?&#]go=([a
 function syncBarColor(){
  var el=document.querySelector('.scr'),c='';
  if(el){var s=getComputedStyle(el).backgroundColor;if(s&&s!=='rgba(0, 0, 0, 0)'&&s!=='transparent')c=s}
- if(!c)c=getComputedStyle(document.body).backgroundColor;
+ var bg=getComputedStyle(document.body).backgroundColor;
+ /* The theme colours live on body, so the html layer kept the light cream and showed as a pale strip
+    at the bottom edge (over the home-indicator area) whenever a screen was mid-transition. Paint the
+    html layer with the same colour the body is using. */
+ if(bg&&document.documentElement.style.backgroundColor!==bg)document.documentElement.style.backgroundColor=bg;
+ if(!c)c=bg;
  var m=document.querySelector('meta[name="theme-color"]');
  if(m&&c&&m.getAttribute('content')!==c)m.setAttribute('content',c)}
 function render(){
@@ -341,7 +346,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٣ · © Hazem Saleh</p>'}
+ '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٤ · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd()},20000);
