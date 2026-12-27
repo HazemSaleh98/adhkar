@@ -2,16 +2,24 @@
 var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 /* v82: the version on screen is the real one, and it moves with every release. */
-var APPV='85';
+var APPV='86';
 var S=load();
-/* v85: a badge set by an older build can still be sitting on the icon. Clear it once here, and
-   never set one again anywhere in the app. */
-(function(){try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}})();
-/* v84: the compensation card and the icon badge are removed for good. Clear the keys older builds
-   left for them (miss, opened) and touch nothing else in his data. */
-(function(){var hit=0;['miss','opened'].forEach(function(k){if(k in S){try{delete S[k];hit=1}catch(e){}}});if(hit){try{save()}catch(e){}}})();
+/* v86: the badge counts the periods that are due and not opened yet. It is recomputed on every
+   render, on every return to the foreground, and on launch - and it clears the moment nothing is due. */
+function dueNow(){var P=ptoday(),k=today(),mp=catProg('morning'),ep=catProg('evening'),o=[];
+ if(!S.opened)S.opened={m:'',e:''};
+ if(mp.n&&mp.done<mp.n&&P.now>=P.t.fajr+15&&S.opened.m!==k)o.push('m');
+ if(ep.n&&ep.done<ep.n&&P.now>=P.t.maghrib&&S.opened.e!==k)o.push('e');return o}
+function badgeSync(){try{
+ if(!navigator.setAppBadge)return;
+ var n=dueNow().length;
+ if(n>0)navigator.setAppBadge(n);
+ else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}}
+/* v84: there is no compensation card. The key an older build left for it is dead; drop it and
+   touch nothing else in his data. */
+if(S.miss){try{delete S.miss;save()}catch(e){}}
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
+ return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening'],opened:{m:'',e:''}},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 /* themes shipped in v51: night-gold is the default the app opens with */
 var THEMES=[['t1','ليل وذهبي'],['t2','كريمي وبنّي'],['t3','أزرق ليلي'],['t4','فضي'],['t5','نبيتي'],['t6','فيروزي'],['t7','بنفسجي'],['t8','زيتوني']];
@@ -293,7 +301,7 @@ function render(){
  syncHist();$('#app').innerHTML=h;bind();cd();
  if(keep===view.t){var a=document.querySelector('.main'),b=document.querySelector('.rbody'),d=document.querySelector('.mc');
   if(a&&sc.main)a.scrollTop=sc.main;if(b&&sc.rbody)b.scrollTop=sc.rbody;if(d&&sc.mc)d.scrollTop=sc.mc}
- syncBarColor();fitHome()}
+ syncBarColor();fitHome();badgeSync()}
 function pill(){var n=nextPrayer();return '<div class="pill" data-gopray="1"><span class="ib">'+IC('mosque',20)+'</span><div class="t"><b>الصلاة القادمة: '+n.n+'</b><span>'+fmtT(n.at)+' · '+city()[1]+'</span></div><div class="cdb" data-cd2="1">'+cdHTML(n.left)+'</div></div>'}
 function home(){
  var sg=suggest(),sc=sg.id,c=catById(sc),p=catProg(sc),r=POOL[Math.floor(Date.now()/36e5)%POOL.length],f=p.n?p.done/p.n:0;
@@ -374,6 +382,7 @@ function statView(){var st=streaks(),days=['ح','ن','ث','ر','خ','ج','س'],b
  h+='<div class="sec">اليوم</div><div class="list">'+[['sunrise','أذكار الصباح',mp.done,mp.n],['sunset','أذكار المساء',ep.done,ep.n],['moon','الاستغفار',I.n,I.g],['mosque','الصلاة على النبي ﷺ',Sa.n,Sa.g]].map(function(x){var f=x[3]?x[2]/x[3]:0;return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[0],22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+an(x[2])+' / '+an(x[3])+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></div>'}).join('')+'</div>';return h}
 function sizeFor(t){var n=t.length,b=S.fs;return n>420?Math.min(b,21):n>260?Math.min(b,24):n>150?Math.min(b,27):b}
 function readView(){var l=list(view.id),c=catById(view.id);
+ if(view.id==='morning'||view.id==='evening'){var _p=view.id==='morning'?'m':'e';if(!S.opened)S.opened={m:'',e:''};if(S.opened[_p]!==today()){S.opened[_p]=today();save()}}
  if(view.i>=l.length){return '<div class="scr rd"><div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+c.n+'</h3><span style="width:42px"></span></div><div class="fin"><div class="ck"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8 10 17.5 19 7"/></svg></div><h2>تقبّل الله منك</h2><p>أتممت '+c.n+'</p><div class="row" style="display:flex;gap:10px;justify-content:center"><button class="btn o" data-again="1">من البداية</button><button class="btn" data-home="1">الرئيسية</button></div></div></div>'}
  var d=l[view.i],n=cnt(view.id,d.id),done=n>=d.k,f=n/d.k;
  var segs=l.map(function(x,j){var dn=cnt(view.id,x.id)>=x.k;return '<i class="'+(dn?'d':j===view.i?'c':'')+'"></i>'}).join('');
@@ -610,7 +619,7 @@ var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navi
    version, so a new release is a brand new script (no update check needed, and GitHub Pages'
    10-minute cache cannot hide it), and the page reloads itself once when the new worker takes
    over. User data (localStorage) is never touched. */
-var SWV=85;
+var SWV=86;
 if('serviceWorker' in navigator){var hadCtrl=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(hadCtrl&&!sessionStorage.getItem('adh-sw-rl')){sessionStorage.setItem('adh-sw-rl','1');location.reload()}}catch(e){}});
  navigator.serviceWorker.register('sw.js?v='+SWV,{updateViaCache:'none'}).then(function(r){reg=r;try{r.update()}catch(e){}}).catch(function(){})};
@@ -665,6 +674,7 @@ function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=to
  // Catch-up after the phone froze the page: several reminders can be due at once. Show only the latest one, never a burst.
  if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b,due[0].f,due[0].g)}}
 setInterval(tick,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+badgeSync();document.addEventListener('visibilitychange',function(){if(!document.hidden)badgeSync()});setInterval(badgeSync,60000);
 window.addEventListener('resize',fitHome);window.addEventListener('orientationchange',function(){setTimeout(fitHome,180)});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitHome);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
