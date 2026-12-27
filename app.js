@@ -2,10 +2,12 @@
 var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 /* v82: the version on screen is the real one, and it moves with every release. */
-var APPV='82';
+var APPV='83';
 var S=load();
+/* v83: the once-a-day card key is gone. Delete it if an older build left it behind; nothing else is touched. */
+if(S.miss){try{delete S.miss;save()}catch(e){}}
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening'],miss:{m:'',e:''},opened:{m:'',e:''}},d)}
+ return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening'],opened:{m:'',e:''}},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 /* themes shipped in v51: night-gold is the default the app opens with */
 var THEMES=[['t1','ليل وذهبي'],['t2','كريمي وبنّي'],['t3','أزرق ليلي'],['t4','فضي'],['t5','نبيتي'],['t6','فيروزي'],['t7','بنفسجي'],['t8','زيتوني']];
@@ -31,21 +33,17 @@ function catProg(c){var l=list(c),done=0;l.forEach(function(d){if(cnt(c,d.id)>=d
 /* A reminder that never arrived is compensated inside the app, not by sending twice: a card on
    home the first time he opens the app that day, and a badge on the icon until the adhkar is
    opened. Both disappear the moment he opens that period. */
-function dueNow(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),o=[];
- if(mp.n&&mp.done<mp.n&&P.now>=P.t.fajr+15)o.push('m');
- if(ep.n&&ep.done<ep.n&&P.now>=P.t.maghrib)o.push('e');return o}
+function dueNow(){var P=ptoday(),k=today(),mp=catProg('morning'),ep=catProg('evening'),o=[];
+ if(!S.opened)S.opened={m:'',e:''};
+ if(mp.n&&mp.done<mp.n&&P.now>=P.t.fajr+15&&S.opened.m!==k)o.push('m');
+ if(ep.n&&ep.done<ep.n&&P.now>=P.t.maghrib&&S.opened.e!==k)o.push('e');return o}
 function badgeSync(){try{if(!('setAppBadge' in navigator))return;
- var k=today(),d=dueNow(),n=0,i;if(!S.opened)S.opened={m:'',e:''};
- for(i=0;i<d.length;i++)if(S.opened[d[i]]!==k)n++;
+ var n=dueNow().length;
  if(n)navigator.setAppBadge(n);else navigator.clearAppBadge()}catch(e){}}
 function missCard(){try{return missCard0()}catch(e){return ''}}
 function missCard0(){var d=dueNow();if(!d.length)return '';
  var P=ptoday(),pr=P.now>=P.t.maghrib?'e':'m';
- if(d.indexOf(pr)<0)return '';
- var k=today();
- if(!S.miss)S.miss={m:'',e:''};
- if(S.miss[pr]===k)return '';
- S.miss[pr]=k;save();
+ if(d.indexOf(pr)<0)pr=d[0];
  var isM=pr==='m';
  return '<button class="scard mcard" data-read="'+(isM?'morning':'evening')+'"><span class="si">'+(isM?'\ud83c\udf24\ufe0f':'\ud83c\udf19')+'</span>'+
   '<span class="st"><b>'+(isM?'أذكار الصباح مستنية':'أذكار المساء مستنية')+'</b><small>لسه مفتتحتهاش النهاردة</small></span>'+
@@ -627,7 +625,7 @@ var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navi
    version, so a new release is a brand new script (no update check needed, and GitHub Pages'
    10-minute cache cannot hide it), and the page reloads itself once when the new worker takes
    over. User data (localStorage) is never touched. */
-var SWV=82;
+var SWV=83;
 if('serviceWorker' in navigator){var hadCtrl=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(hadCtrl&&!sessionStorage.getItem('adh-sw-rl')){sessionStorage.setItem('adh-sw-rl','1');location.reload()}}catch(e){}});
  navigator.serviceWorker.register('sw.js?v='+SWV,{updateViaCache:'none'}).then(function(r){reg=r;try{r.update()}catch(e){}}).catch(function(){})};
