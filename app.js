@@ -2,8 +2,11 @@
 var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 /* v82: the version on screen is the real one, and it moves with every release. */
-var APPV='84';
+var APPV='85';
 var S=load();
+/* v85: a badge set by an older build can still be sitting on the icon. Clear it once here, and
+   never set one again anywhere in the app. */
+(function(){try{if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}})();
 /* v84: the compensation card and the icon badge are removed for good. Clear the keys older builds
    left for them (miss, opened) and touch nothing else in his data. */
 (function(){var hit=0;['miss','opened'].forEach(function(k){if(k in S){try{delete S[k];hit=1}catch(e){}}});if(hit){try{save()}catch(e){}}})();
@@ -607,7 +610,7 @@ var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navi
    version, so a new release is a brand new script (no update check needed, and GitHub Pages'
    10-minute cache cannot hide it), and the page reloads itself once when the new worker takes
    over. User data (localStorage) is never touched. */
-var SWV=84;
+var SWV=85;
 if('serviceWorker' in navigator){var hadCtrl=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(hadCtrl&&!sessionStorage.getItem('adh-sw-rl')){sessionStorage.setItem('adh-sw-rl','1');location.reload()}}catch(e){}});
  navigator.serviceWorker.register('sw.js?v='+SWV,{updateViaCache:'none'}).then(function(r){reg=r;try{r.update()}catch(e){}}).catch(function(){})};
