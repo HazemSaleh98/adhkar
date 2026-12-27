@@ -1,6 +1,8 @@
 (function(){
 var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
+/* v82: the version on screen is the real one, and it moves with every release. */
+var APPV='82';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening'],miss:{m:'',e:''},opened:{m:'',e:''}},d)}
@@ -421,6 +423,13 @@ function bgSec(){var P=window.AdhkarPush,on=P&&P.active(),av=P&&P.available();
  return '<div class="sec">إشعارات في الخلفية (تجريبي)</div><div class="list st"><button class="it" data-bgp="1"'+(av?'':' disabled')+'><div class="ib">'+IC('bell',22)+'</div><div class="t"><b>'+(on?'إلغاء الاشتراك وحذف بياناتي':'فعّل الإشعارات في الخلفية')+'</b><span id="bgs">'+bgTxt()+'</span></div></button></div>'+
  ''}
 function bgTxt(){var P=window.AdhkarPush;if(!P||!P.available())return 'مش متاحة لسه';if(P.active())return 'شغّالة';if(!P.standalone())return 'محتاجة تثبيت التطبيق على الشاشة الرئيسية';return 'مش مفعّلة'}
+/* One tap that fetches the newest release, drops only the old app caches, and reloads. The user's
+   own data (localStorage: progress, favourites, settings) is never touched. */
+function doUpdate(){try{toast('بنجيب آخر نسخة…')}catch(e){}
+ var go=function(){setTimeout(function(){try{location.reload()}catch(e){}},700)};
+ try{if(reg&&reg.update)reg.update()}catch(e){}
+ try{caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('adhkar-v')===0&&k!=='adhkar-v'+APPV}).map(function(k){return caches.delete(k)}))}).then(go,go)}catch(e){go()}}
+function updSec(){return '<div class="sec">التحديث</div><div class="list st"><button class="it" data-upd="1"><div class="ib">'+IC('cog',22)+'</div><div class="t"><b>تحديث التطبيق</b><span>نسخة '+an(APPV)+' — دوس لو الأرقام دي قديمة</span></div></button></div>'}
 /* One honest line about push: on, off, or waiting on an iOS permission. */
 function pushStateTxt(){var P=window.AdhkarPush;if(!P)return 'مش متاحة';
  var st=P.state?P.state():'noapi';
@@ -438,7 +447,7 @@ function setView(){var iv=S.iv;
  '<div class="sec">الاسم</div><div class="list st">'+row('heart','اسمك (اختياري)','<input type="text" data-k="name" maxlength="20" placeholder="مثلاً حازم" value="'+esc(S.name||'').replace(/"/g,'&quot;')+'" style="width:48%">')+'</div>'+
  '<div class="sec">المدينة</div><div class="list st">'+row('pin','مواقيت الصلاة','<select data-city="1">'+CITIES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===S.city?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>')+'</div>'+
  '<div class="sec">المظهر</div><div class="list st">'+row('drop','الثيم','<select data-theme="1">'+THEMES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===S.theme?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>')+row('moon','الوضع الليلي',sw('dark',S.dark))+row('type','حجم الخط','<input type="range" min="22" max="40" value="'+S.fs+'" data-k="fs">')+'</div>'+
- '<p class="note" style="text-align:center;margin-top:0">نسخة ٧٨ · © Hazem Saleh</p>'}
+ updSec()+'<p class="note" style="text-align:center;margin-top:0">نسخة '+an(APPV)+' · © Hazem Saleh</p>'}
 function permTxt(){if(!('Notification' in window))return 'مش متاحة';return {granted:'مفعّلة',denied:'مرفوضة',default:'لسه ماتفعّلتش'}[Notification.permission]}
 function cd(){var n=nextPrayer(),e=document.querySelectorAll('[data-cd]');e.forEach(function(x){x.textContent=fmtLeft(n.left)});var g=document.querySelectorAll('[data-cd2]');g.forEach(function(x){x.innerHTML=cdHTML(n.left)})}
 setInterval(function(){if(view.t==='home'||view.t==='pray')cd();imsTick()},20000);
@@ -591,6 +600,7 @@ function bind(){
   save();if(window.AdhkarPush&&p[0] in {m:1,e:1,iv:1,fast:1})AdhkarPush.sync(pushCfg());if(i.type==='range'){document.documentElement.style.setProperty('--fs',S.fs+'px')}else if(p[0]==='dark')render()}});
  document.querySelectorAll('[data-auto]').forEach(function(b){b.onclick=function(){var k=b.dataset.auto,P=ptoday();S[k].auto=true;S[k].t=(k==='m')?hhmm(P.t.fajr+15):hhmm(P.t.maghrib);save();render();try{if(window.AdhkarPush)AdhkarPush.sync(pushCfg())}catch(e){}toast('رجع للتلقائي')}});
  var pm=document.querySelector('[data-perm]');if(pm)pm.onclick=function(){if(!('Notification' in window)){toast('أضف التطبيق للشاشة الرئيسية الأول');return}Notification.requestPermission().then(function(){var e=$('#pst');if(e)e.textContent=permTxt()})};
+ document.querySelectorAll('[data-upd]').forEach(function(b){b.onclick=function(){doUpdate()}});
  var bg=document.querySelector('[data-bgp]');if(bg)bg.onclick=function(){var P=window.AdhkarPush;if(!P||!P.available())return;var go=P.active()?P.disable():P.enable(pushCfg());go.then(function(r){var m={install:'أضف التطبيق للشاشة الرئيسية وافتحه منها الأول',denied:'الإشعارات مرفوضة، فعّلها من إعدادات الآيفون',server:'السيرفر مش متاح دلوقتي، جرّب بعدين',error:'حصل خطأ، جرّب تاني',unsupported:'المتصفح ده مش بيدعم الإشعارات'};if(r&&r.ok)toast(P.active()?'تم تفعيل الإشعارات':'تم الإلغاء وحذف بياناتك من السيرفر');else toast((r&&m[r.why])||'ماتمش، جرّب تاني');render()})};
  var ts=document.querySelector('[data-test]');if(ts)ts.onclick=function(){
   var P=window.AdhkarPush,el=document.querySelector('#tst'),pe=document.querySelector('#pstate');
@@ -617,7 +627,7 @@ var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navi
    version, so a new release is a brand new script (no update check needed, and GitHub Pages'
    10-minute cache cannot hide it), and the page reloads itself once when the new worker takes
    over. User data (localStorage) is never touched. */
-var SWV=81;
+var SWV=82;
 if('serviceWorker' in navigator){var hadCtrl=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(hadCtrl&&!sessionStorage.getItem('adh-sw-rl')){sessionStorage.setItem('adh-sw-rl','1');location.reload()}}catch(e){}});
  navigator.serviceWorker.register('sw.js?v='+SWV,{updateViaCache:'none'}).then(function(r){reg=r;try{r.update()}catch(e){}}).catch(function(){})};
