@@ -3,7 +3,7 @@ var $=function(s){return document.querySelector(s)};
 var KEY='adhkar.v2';
 var S=load();
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
- return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening']},d)}
+ return Object.assign({fav:{},prog:{},theme:'t1',tt:33,fs:30,dark:false,tas:0,m:{on:true,t:'05:30',auto:true},e:{on:true,t:'17:00',auto:true},iv:{on:false,min:15,from:'08:00',to:'22:00'},fired:{},next:0,city:'cairo',snd:true,tick:true,tickSnd:'tick',wl:false,name:'',hist:{},total:0,ctr:{ist:{d:'',n:0,g:100},sal:{d:'',n:0,g:100}},pr:{on:false},fast:{on:true},tm:'free',rs:{d:'',done:{},streak:0,last:''},sm:0,mine:[],fc:['morning','evening'],miss:{m:'',e:''},opened:{m:'',e:''}},d)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 /* themes shipped in v51: night-gold is the default the app opens with */
 var THEMES=[['t1','ليل وذهبي'],['t2','كريمي وبنّي'],['t3','أزرق ليلي'],['t4','فضي'],['t5','نبيتي'],['t6','فيروزي'],['t7','بنفسجي'],['t8','زيتوني']];
@@ -26,6 +26,26 @@ function cnt(cat,id){return (dayP()[cat+'|'+id])||0}
 function list(c){var l=c==='fav'?DH.filter(function(d){return S.fav[d.id]}):DH.filter(function(d){return d.c.indexOf(c)>=0});
  return l.filter(function(d){return !d.last}).concat(l.filter(function(d){return d.last}))}
 function catProg(c){var l=list(c),done=0;l.forEach(function(d){if(cnt(c,d.id)>=d.k)done++});return{done:done,n:l.length}}
+/* A reminder that never arrived is compensated inside the app, not by sending twice: a card on
+   home the first time he opens the app that day, and a badge on the icon until the adhkar is
+   opened. Both disappear the moment he opens that period. */
+function dueNow(){var P=ptoday(),mp=catProg('morning'),ep=catProg('evening'),o=[];
+ if(mp.n&&mp.done<mp.n&&P.now>=P.t.fajr+15)o.push('m');
+ if(ep.n&&ep.done<ep.n&&P.now>=P.t.maghrib)o.push('e');return o}
+function badgeSync(){try{if(!('setAppBadge' in navigator))return;
+ var k=today(),d=dueNow(),n=0,i;if(!S.opened)S.opened={m:'',e:''};
+ for(i=0;i<d.length;i++)if(S.opened[d[i]]!==k)n++;
+ if(n)navigator.setAppBadge(n);else navigator.clearAppBadge()}catch(e){}}
+function missCard(){try{return missCard0()}catch(e){return ''}}
+function missCard0(){var d=dueNow();if(!d.length)return '';
+ var P=ptoday(),pr=(d.indexOf('e')>=0&&P.now>=P.t.maghrib)?'e':d[0],k=today();
+ if(!S.miss)S.miss={m:'',e:''};
+ if(S.miss[pr]===k)return '';
+ S.miss[pr]=k;save();
+ var isM=pr==='m';
+ return '<button class="scard mcard" data-read="'+(isM?'morning':'evening')+'"><span class="si">'+(isM?'\ud83c\udf24\ufe0f':'\ud83c\udf19')+'</span>'+
+  '<span class="st"><b>'+(isM?'أذكار الصباح مستنية':'أذكار المساء مستنية')+'</b><small>لسه مفتتحتهاش النهاردة</small></span>'+
+  '<span class="sn">'+IC('chev',18)+'</span></button>'}
 function nm(){return (S.name||'').trim()}
 function greet(){return nm()?'السلام عليكم يا '+nm():'السلام عليكم'}
 function toast(t){var e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){e.className=''},6000)}
@@ -291,6 +311,7 @@ function home(){
  var now=new Date(),tm=new Date(now.getTime()+864e5),hij=now.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
  var gt=greet(),wn=/^أذكار/.test(c.n)?c.n:'أذكار '+c.n;
  var h='<div class="hbn"><button class="hbn-gear" data-go="set" aria-label="الإعدادات">'+IC('cog',18)+'</button><div class="hbn-name">حصن المسلم</div><div class="hbn-date">'+IC('moon',12)+'<span class="hij">'+hij+'</span></div></div>';
+ h+=missCard();
  h+='<div class="hwd"><div class="hwd-k">وردك الآن</div><div class="hwd-row"><h2 class="hwd-n">'+esc(wn)+'</h2><button class="hwd-go" data-read="'+sc+'">'+(p.done?'متابعة':'ابدأ')+'</button></div><div class="hwd-sub">'+esc(c.d)+'</div><div class="hwd-br"><div class="hwd-bar"><i style="width:'+Math.round(f*100)+'%"></i></div><span class="hwd-c">'+an(p.done)+' / '+an(p.n)+'</span></div></div>';
  h+=pill();
  var days=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'],wk='';
@@ -365,6 +386,7 @@ function statView(){var st=streaks(),days=['ح','ن','ث','ر','خ','ج','س'],b
  h+='<div class="sec">اليوم</div><div class="list">'+[['sunrise','أذكار الصباح',mp.done,mp.n],['sunset','أذكار المساء',ep.done,ep.n],['moon','الاستغفار',I.n,I.g],['mosque','الصلاة على النبي ﷺ',Sa.n,Sa.g]].map(function(x){var f=x[3]?x[2]/x[3]:0;return '<div class="it" style="cursor:default"><div class="ib">'+IC(x[0],22)+'</div><div class="t"><b>'+x[1]+'</b><span>'+an(x[2])+' / '+an(x[3])+'</span></div><div class="e"><span class="mini rg" style="width:30px;height:30px">'+ring(30,3,f,'var(--acc2)','var(--line)')+'</span></div></div>'}).join('')+'</div>';return h}
 function sizeFor(t){var n=t.length,b=S.fs;return n>420?Math.min(b,21):n>260?Math.min(b,24):n>150?Math.min(b,27):b}
 function readView(){var l=list(view.id),c=catById(view.id);
+ if(view.id==='morning'||view.id==='evening'){var _p=view.id==='morning'?'m':'e';if(!S.opened)S.opened={m:'',e:''};if(S.opened[_p]!==today()){S.opened[_p]=today();save();badgeSync()}}
  if(view.i>=l.length){return '<div class="scr rd"><div class="rtop"><button class="cb" data-back="1">'+IC('next',20)+'</button><h3>'+c.n+'</h3><span style="width:42px"></span></div><div class="fin"><div class="ck"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.8 10 17.5 19 7"/></svg></div><h2>تقبّل الله منك</h2><p>أتممت '+c.n+'</p><div class="row" style="display:flex;gap:10px;justify-content:center"><button class="btn o" data-again="1">من البداية</button><button class="btn" data-home="1">الرئيسية</button></div></div></div>'}
  var d=l[view.i],n=cnt(view.id,d.id),done=n>=d.k,f=n/d.k;
  var segs=l.map(function(x,j){var dn=cnt(view.id,x.id)>=x.k;return '<i class="'+(dn?'d':j===view.i?'c':'')+'"></i>'}).join('');
@@ -641,6 +663,7 @@ function tick(){applyWL();var n=new Date(),m=n.getHours()*60+n.getMinutes(),k=to
  // Catch-up after the phone froze the page: several reminders can be due at once. Show only the latest one, never a burst.
  if(due.length&&Date.now()-(S.lastN||0)>20000){due.sort(function(a,b){return b.at-a.at});S.lastN=Date.now();save();notify(due[0].t,due[0].b,due[0].f,due[0].g)}}
 setInterval(tick,15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+setInterval(badgeSync,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)badgeSync()});badgeSync();
 window.addEventListener('resize',fitHome);window.addEventListener('orientationchange',function(){setTimeout(fitHome,180)});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fitHome);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);

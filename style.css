@@ -698,3 +698,8 @@ body.dark .hdy-d i:not(.on){background:var(--track)}
 .imsbtn b{display:block;font-size:15px}
 .imsbtn small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
 .imsbtn .ie{margin-inline-start:auto;color:var(--mut)}
+
+/* missed-reminder card on home (v79): shows once per period per day, until the adhkar is opened */
+.mcard{border-color:var(--sacc);background:var(--stint);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+.mcard .si{font-size:19px}
+.mcard .sn svg{width:18px;height:18px;stroke:var(--sacc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
