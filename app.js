@@ -38,7 +38,9 @@ function badgeSync(){try{if(!('setAppBadge' in navigator))return;
  if(n)navigator.setAppBadge(n);else navigator.clearAppBadge()}catch(e){}}
 function missCard(){try{return missCard0()}catch(e){return ''}}
 function missCard0(){var d=dueNow();if(!d.length)return '';
- var P=ptoday(),pr=(d.indexOf('e')>=0&&P.now>=P.t.maghrib)?'e':d[0],k=today();
+ var P=ptoday(),pr=P.now>=P.t.maghrib?'e':'m';
+ if(d.indexOf(pr)<0)return '';
+ var k=today();
  if(!S.miss)S.miss={m:'',e:''};
  if(S.miss[pr]===k)return '';
  S.miss[pr]=k;save();
