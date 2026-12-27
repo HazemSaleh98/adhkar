@@ -613,7 +613,14 @@ function bind(){
   },function(){if(el)el.textContent='حصل خطأ في الاتصال، جرّب تاني'})}}
 var reg=null;
 var hadC=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadC&&view.t!=='read'&&!document.querySelector('.ov')){try{if(lastGo)sessionStorage.setItem(PEND,lastGo)}catch(e){}location.reload()}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r}).catch(function(){});
+/* v81: the phone must pick up a new version on its own. The service worker URL carries the
+   version, so a new release is a brand new script (no update check needed, and GitHub Pages'
+   10-minute cache cannot hide it), and the page reloads itself once when the new worker takes
+   over. User data (localStorage) is never touched. */
+var SWV=81;
+if('serviceWorker' in navigator){var hadCtrl=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(hadCtrl&&!sessionStorage.getItem('adh-sw-rl')){sessionStorage.setItem('adh-sw-rl','1');location.reload()}}catch(e){}});
+ navigator.serviceWorker.register('sw.js?v='+SWV,{updateViaCache:'none'}).then(function(r){reg=r;try{r.update()}catch(e){}}).catch(function(){})};
 /* A notification tapped while the app was already open: the worker focuses this window and posts
    the destination instead of opening a second one. */
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var g=e.data&&e.data.go;if(g)goTo(g)});
